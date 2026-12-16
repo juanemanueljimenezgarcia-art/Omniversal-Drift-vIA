@@ -41,7 +41,7 @@ size = Vector2(29, 7)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_cdwnk"]
 size = Vector2(29, 7)
 
-[node name="Mary_Humana" type="CharacterBody2D" unique_id=500856109]
+[node name="Mary_Humana" type="CharacterBody2D" unique_id=500856109 groups=["jugador"]]
 script = ExtResource("1_h1qbg")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1783017247]

@@ -309,7 +309,7 @@ size = Vector2(47, 10)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hepi4"]
 size = Vector2(49, 10)
 
-[node name="Mary" type="CharacterBody2D" unique_id=1713049152]
+[node name="Mary" type="CharacterBody2D" unique_id=1713049152 groups=["jugador"]]
 collision_layer = 9
 collision_mask = 9
 script = ExtResource("1_gdpn1")

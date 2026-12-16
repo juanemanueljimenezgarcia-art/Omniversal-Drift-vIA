@@ -1,17 +1,17 @@
 [gd_scene format=4 uid="uid://c57lmi657s0f"]
 
-[ext_resource type="Script" uid="uid://c57rxpnl22cso" path="res://Escenas/Escenarios/bosque_3_2.gd" id="1_l1pb0"]
+[ext_resource type="Script" uid="uid://d1woxp0cvqe16" path="res://Scripts/Transicion.gd" id="transicion"]
+[ext_resource type="Script" uid="uid://b4igdei375aj" path="res://Scripts/Escenario.gd" id="escenario"]
 [ext_resource type="TileSet" uid="uid://cgo8aawuksvhu" path="res://tilesets/BosqueC1.tres" id="1_xj2a6"]
 [ext_resource type="TileSet" uid="uid://blxesylqpp587" path="res://tilesets/BosqueTilesetC2.tres" id="2_iy21t"]
 [ext_resource type="TileSet" uid="uid://dfu4x7os8am5l" path="res://tilesets/BosqueTileset.tres" id="3_hrmxr"]
 [ext_resource type="PackedScene" uid="uid://cqxcqvm3ion6h" path="res://Personajes/Mary.tscn" id="3_s7gxp"]
-[ext_resource type="Script" uid="uid://d345pkii4iu75" path="res://Escenas/Escenarios/bosque_3_2___bosque_2.gd" id="5_s7gxp"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_s7wsd"]
 size = Vector2(40, 221)
 
 [node name="Bosque3-2" type="Node2D" unique_id=824387196]
-script = ExtResource("1_l1pb0")
+script = ExtResource("escenario")
 
 [node name="Capa1" type="TileMapLayer" parent="." unique_id=1137472801]
 rotation = 3.1415927
@@ -37,13 +37,13 @@ tile_map_data = PackedByteArray("AADp/zEAAAABAAYAAADp/zIAAAABAAcAAADp/zMAAAABAAg
 tile_set = ExtResource("3_hrmxr")
 
 [node name="Bosque3_2 - Bosque2" type="Area2D" parent="." unique_id=28962901]
-script = ExtResource("5_s7gxp")
+script = ExtResource("transicion")
+destino = "res://Escenas/Escenarios/bosque_2.tscn"
+entrada = "Salida2Bosque2"
 
 [node name="EntradaBosque3_2" type="CollisionShape2D" parent="Bosque3_2 - Bosque2" unique_id=636255359]
 position = Vector2(442, -240.5)
 shape = SubResource("RectangleShape2D_s7wsd")
 
-[node name="Marker2D" type="Marker2D" parent="." unique_id=2068360865]
-position = Vector2(352, -327)
-
-[connection signal="body_entered" from="Bosque3_2 - Bosque2" to="Bosque3_2 - Bosque2" method="_on_body_entered"]
+[node name="EntradaBosque3_2" type="Marker2D" parent="." unique_id=2068360865]
+position = Vector2(352, -270)

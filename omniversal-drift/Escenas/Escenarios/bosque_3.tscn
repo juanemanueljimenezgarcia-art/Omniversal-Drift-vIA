@@ -1,12 +1,11 @@
 [gd_scene format=4 uid="uid://bre85kx4ju5s"]
 
+[ext_resource type="Script" uid="uid://d1woxp0cvqe16" path="res://Scripts/Transicion.gd" id="transicion"]
+[ext_resource type="Script" uid="uid://b4igdei375aj" path="res://Scripts/Escenario.gd" id="escenario"]
 [ext_resource type="TileSet" uid="uid://cgo8aawuksvhu" path="res://tilesets/BosqueC1.tres" id="1_bmnae"]
-[ext_resource type="Script" uid="uid://b8tc03iximtlj" path="res://Escenas/Escenarios/bosque_3-1.gd" id="1_o06cg"]
 [ext_resource type="TileSet" uid="uid://blxesylqpp587" path="res://tilesets/BosqueTilesetC2.tres" id="2_xbuyl"]
 [ext_resource type="TileSet" uid="uid://dfu4x7os8am5l" path="res://tilesets/BosqueTileset.tres" id="3_1q06f"]
 [ext_resource type="PackedScene" uid="uid://cqxcqvm3ion6h" path="res://Personajes/Mary.tscn" id="3_03ykh"]
-[ext_resource type="Script" uid="uid://iewpc2e0gbgk" path="res://Escenas/Escenarios/bosque_3_1___bosque_2.gd" id="5_03ykh"]
-[ext_resource type="Script" uid="uid://b3wbkat0q7lu0" path="res://Escenas/Escenarios/bosque_3_1___entrada_pueblo.gd" id="7_m1lwy"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_s7wsd"]
 size = Vector2(38, 189)
@@ -15,7 +14,7 @@ size = Vector2(38, 189)
 size = Vector2(158.5, 42)
 
 [node name="Bosque3-1" type="Node2D" unique_id=1721041133]
-script = ExtResource("1_o06cg")
+script = ExtResource("escenario")
 
 [node name="Capa1" type="TileMapLayer" parent="." unique_id=1028848473]
 rotation = 3.1415927
@@ -41,17 +40,21 @@ tile_map_data = PackedByteArray("AAAjACAAAABHABEAAAAjACEAAABHABIAAAAkAB8AAABIABA
 tile_set = ExtResource("3_1q06f")
 
 [node name="Bosque3_1 - Bosque2" type="Area2D" parent="." unique_id=921799780]
-script = ExtResource("5_03ykh")
+script = ExtResource("transicion")
+destino = "res://Escenas/Escenarios/bosque_2.tscn"
+entrada = "Salida1Bosque2"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Bosque3_1 - Bosque2" unique_id=922816303]
 position = Vector2(-75, 96.5)
 shape = SubResource("RectangleShape2D_s7wsd")
 
 [node name="EntradaBosque3_1" type="Marker2D" parent="." unique_id=562860523]
-position = Vector2(54, -42)
+position = Vector2(54, 65)
 
 [node name="Bosque3_1 - EntradaPueblo" type="Area2D" parent="." unique_id=235014451]
-script = ExtResource("7_m1lwy")
+script = ExtResource("transicion")
+destino = "res://Escenas/Escenarios/entrada_pueblo.tscn"
+entrada = "SalidaBosque"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Bosque3_1 - EntradaPueblo" unique_id=645177516]
 position = Vector2(400.75, 1467)
@@ -59,6 +62,3 @@ shape = SubResource("RectangleShape2D_s7rlf")
 
 [node name="SalidaBosque3_1" type="Marker2D" parent="." unique_id=1249590137]
 position = Vector2(401, 1363)
-
-[connection signal="body_entered" from="Bosque3_1 - Bosque2" to="Bosque3_1 - Bosque2" method="_on_body_entered"]
-[connection signal="body_entered" from="Bosque3_1 - EntradaPueblo" to="Bosque3_1 - EntradaPueblo" method="_on_body_entered"]

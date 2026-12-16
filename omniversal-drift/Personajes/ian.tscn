@@ -257,7 +257,7 @@ size = Vector2(39, 52)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g56us"]
 size = Vector2(41, 53)
 
-[node name="Ian" type="CharacterBody2D" unique_id=1329395032]
+[node name="Ian" type="CharacterBody2D" unique_id=1329395032 groups=["jugador"]]
 script = ExtResource("1_2b1da")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=333427463]

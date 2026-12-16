@@ -1,9 +1,9 @@
 [gd_scene format=4 uid="uid://bsh1l5jatirv6"]
 
+[ext_resource type="Script" uid="uid://d1woxp0cvqe16" path="res://Scripts/Transicion.gd" id="transicion"]
 [ext_resource type="Texture2D" uid="uid://c3bxa4a37jtie" path="res://sprites/Suelo-Orfanato.png" id="2_jaerc"]
 [ext_resource type="PackedScene" uid="uid://cqxcqvm3ion6h" path="res://Personajes/Mary.tscn" id="2_kl1xg"]
 [ext_resource type="Texture2D" uid="uid://dl168hmo2pg8n" path="res://sprites/orfanato-Capa2.png" id="3_pb3o5"]
-[ext_resource type="Script" uid="uid://d1woxp0cvqe16" path="res://Escenas/Escenarios/puerta_salida.gd" id="5_7uppv"]
 [ext_resource type="Texture2D" uid="uid://cfdln4yjh0scf" path="res://sprites/Traspasables-supongo.png" id="5_768xh"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_768xh"]
@@ -19400,10 +19400,10 @@ tile_map_data = PackedByteArray("AAAQADkAAAA4AC8AAAAQADoAAAA4ADAAAAAQADsAAAA4ADE
 tile_set = SubResource("TileSet_s7wsd")
 
 [node name="PuertaSalida" type="Area2D" parent="." unique_id=16098712]
-script = ExtResource("5_7uppv")
+script = ExtResource("transicion")
+destino = "res://Escenas/Escenarios/bosque_1.tscn"
+entrada = "EntradaBosque1"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PuertaSalida" unique_id=167108597]
 position = Vector2(457, 1013)
 shape = SubResource("RectangleShape2D_s7wsd")
-
-[connection signal="body_entered" from="PuertaSalida" to="PuertaSalida" method="_on_body_entered"]
