@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Combate/Bandido.gd" id="1"]
+[ext_resource type="Script" path="res://Combate/Figura.gd" id="2"]
+
+[sub_resource type="RectangleShape2D" id="pies"]
+size = Vector2(40, 16)
+
+[node name="Bandido" type="CharacterBody2D"]
+script = ExtResource("1")
+motion_mode = 1
+
+[node name="Figura" type="Node2D" parent="."]
+script = ExtResource("2")
+
+[node name="Pies" type="CollisionShape2D" parent="."]
+position = Vector2(0, 29)
+shape = SubResource("pies")
+
+[node name="Aviso" type="Label" parent="."]
+visible = false
+offset_left = -6.0
+offset_top = -68.0
+theme_override_colors/font_color = Color(1, 0.75, 0.2, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 23
+text = "!"

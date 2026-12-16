@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://bre85kx4ju5s"]
 
+[ext_resource type="PackedScene" path="res://Combate/Bandido.tscn" id="bandido"]
 [ext_resource type="Script" uid="uid://d1woxp0cvqe16" path="res://Scripts/Transicion.gd" id="transicion"]
 [ext_resource type="Script" uid="uid://b4igdei375aj" path="res://Scripts/Escenario.gd" id="escenario"]
 [ext_resource type="TileSet" uid="uid://cgo8aawuksvhu" path="res://tilesets/BosqueC1.tres" id="1_bmnae"]
@@ -62,3 +63,6 @@ shape = SubResource("RectangleShape2D_s7rlf")
 
 [node name="SalidaBosque3_1" type="Marker2D" parent="." unique_id=1249590137]
 position = Vector2(401, 1363)
+
+[node name="Bandido" parent="." instance=ExtResource("bandido")]
+position = Vector2(320, 464)
