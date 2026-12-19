@@ -1,27 +1,149 @@
+
 extends CharacterBody2D
 
+enum Modo {
+	EXPLORACION,
+	COMBATE
+}
+
+@export var modo_actual: Modo = Modo.EXPLORACION
 @export var velocidad: float = 200.0
+@export var gravedad: float = 980.0
+@export var fuerza_salto: float = 400.0
 
 @onready var sprite: AnimatedSprite2D = $AnimacionesMary
 
+var atacando: bool = false
+var defendiendo: bool = false
+
+
+func _ready() -> void:
+	sprite.animation_finished.connect(animacion_terminada)
+
+
 func _physics_process(delta: float) -> void:
-	var direccion = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	
+
+	match modo_actual:
+		Modo.EXPLORACION:
+			movimiento_exploracion()
+
+		Modo.COMBATE:
+			movimiento_combate(delta)
+
+	move_and_slide()
+
+
+# =====================================
+# MODO EXPLORACION
+# =====================================
+
+func movimiento_exploracion() -> void:
+
+	motion_mode = MOTION_MODE_FLOATING
+
+	var direccion = Input.get_vector(
+		"ui_left",
+		"ui_right",
+		"ui_up",
+        "ui_down"
+	)
+
 	velocity = direccion * velocidad
-	
+
 	if direccion != Vector2.ZERO:
+
 		if abs(direccion.x) > abs(direccion.y):
+			sprite.flip_h = direccion.x < 0
 			sprite.play("Caminar_lados")
-			if direccion.x < 0:
-				sprite.flip_h = true
-			else:
-				sprite.flip_h = false
+
 		else:
+			sprite.flip_h = false
+
 			if direccion.y < 0:
 				sprite.play("Caminar_Arriba")
 			else:
 				sprite.play("Caminar_Abajo")
+
 	else:
 		sprite.stop()
-		
-	move_and_slide()
+
+
+
+# =====================================
+# MODO COMBATE
+# =====================================
+
+func movimiento_combate(delta: float) -> void:
+
+	motion_mode = MOTION_MODE_GROUNDED
+
+	# Gravedad
+	if not is_on_floor():
+		velocity.y += gravedad * delta
+
+	# Mantener animacion de ataque
+	if atacando:
+		velocity.x = 0
+		return
+
+	# Defensa magica
+	if Input.is_action_pressed("defender"):
+		velocity.x = 0
+
+		if not defendiendo:
+			defendiendo = true
+			sprite.play("Defensa_Mary")
+			sprite.set_frame_and_progress(0, 0.0)
+
+		return
+
+	# Desactivar defensa al soltar la tecla
+	if defendiendo:
+		defendiendo = false
+
+	# Movimiento horizontal
+	var direccion = Input.get_axis(
+		"ui_left",
+		"ui_right"
+	)
+
+	velocity.x = direccion * velocidad
+
+	if direccion != 0:
+		sprite.flip_h = direccion < 0
+
+	# Salto
+	if Input.is_action_just_pressed("saltar") and is_on_floor():
+		velocity.y = -fuerza_salto
+
+	# Ataque
+	if Input.is_action_just_pressed("atacar"):
+		atacando = true
+		velocity.x = 0
+		sprite.play("Ataque_Mary")
+		return
+
+	# Animaciones
+	if not is_on_floor() or velocity.y < 0:
+		sprite.play("Salto_Mary")
+
+	elif direccion != 0:
+		sprite.play("Caminar_lados")
+
+	else:
+		sprite.play("Idle_1")
+
+
+# =====================================
+# FINALIZACION DE ANIMACIONES
+# =====================================
+
+func animacion_terminada() -> void:
+
+	if sprite.animation == "Ataque_Mary":
+		atacando = false
+
+	elif sprite.animation == "Defensa_Mary":
+		if defendiendo:
+			sprite.pause()
+			sprite.frame = sprite.sprite_frames.get_frame_count("Defensa_Mary") - 1
