@@ -1,0 +1,80 @@
+[gd_scene format=3 uid="uid://cw7ymtqlehh2b"]
+
+[ext_resource type="Texture2D" uid="uid://dct1qn1bm5bcc" path="res://sprites/bandido-encapuchado.png" id="1_sienw"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ahtcm"]
+atlas = ExtResource("1_sienw")
+region = Rect2(0, 0, 273, 383)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ku062"]
+atlas = ExtResource("1_sienw")
+region = Rect2(273, 0, 273, 383)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bxlef"]
+atlas = ExtResource("1_sienw")
+region = Rect2(546, 0, 273, 383)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_syqdq"]
+atlas = ExtResource("1_sienw")
+region = Rect2(819, 0, 273, 383)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s4vqn"]
+atlas = ExtResource("1_sienw")
+region = Rect2(1092, 0, 273, 383)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_s7wsd"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ahtcm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ku062")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bxlef")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_syqdq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s4vqn")
+}],
+"loop": 1,
+"name": &"Caminar_lados",
+"speed": 5.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"Idle",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_teo61"]
+size = Vector2(35.75, 10.5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sienw"]
+size = Vector2(35.5, 10.5)
+
+[node name="bandido" type="CharacterBody2D" unique_id=616910041]
+
+[node name="Animacionbandido" type="AnimatedSprite2D" parent="." unique_id=179760607]
+position = Vector2(-1.624996, -2.000002)
+scale = Vector2(0.20238096, 0.2154047)
+sprite_frames = SubResource("SpriteFrames_s7wsd")
+animation = &"Caminar_lados"
+frame = 3
+frame_progress = 0.16248383
+
+[node name="CollisionBandido" type="CollisionShape2D" parent="." unique_id=1066162816]
+visible = false
+position = Vector2(0, 28)
+shape = SubResource("RectangleShape2D_teo61")
+
+[node name="Area2Dbandido" type="Area2D" parent="." unique_id=1535637314]
+visible = false
+
+[node name="CollisionBandido2" type="CollisionShape2D" parent="Area2Dbandido" unique_id=750059548]
+visible = false
+position = Vector2(0.25, 27.75)
+shape = SubResource("RectangleShape2D_sienw")

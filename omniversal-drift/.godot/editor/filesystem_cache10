@@ -1,5 +1,5 @@
 78098b89c88a74ebe8c20117b8754620
-::res://::1797641116
+::res://::1797893189
 icon.svg::CompressedTexture2D::7372549214500600373::1797449634::1797449700::1::::<><><>0<>0<>90187af68131f82dd477226b538b1a02<>res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex::
 orfanato-Capa2.png::CompressedTexture2D::8462877007264423051::1797449634::1797449701::1::::<><><>0<>0<>7f73b377d5ede51cb1b1e7f3861caab7<>res://.godot/imported/orfanato-Capa2.png-c91dd80804f2cd2c5adcab074205d6c1.ctex::
 sprite-IanNeo.png::CompressedTexture2D::4400432857417381258::1797449634::1797449701::1::::<><><>0<>0<>1b480e150bad08a87b0bb4ce4813383c<>res://.godot/imported/sprite-IanNeo.png-7367120adfc35f726dfb9e596de0424c.ctex::
@@ -22,8 +22,8 @@ inicio_pueblo.tscn::PackedScene::6397079292065047842::1797449634::0::1::::<><><>
 orfanato.tscn::PackedScene::3665870388630453597::1797449814::0::1::::<><><>0<>0<><>::uid://c3bxa4a37jtie::::res://sprites/Suelo-Orfanato.png<>uid://cqxcqvm3ion6h::::res://Personajes/Mary.tscn<>uid://dl168hmo2pg8n::::res://sprites/orfanato-Capa2.png<>uid://cfdln4yjh0scf::::res://sprites/Traspasables-supongo.png<>uid://d1woxp0cvqe16::::res://Scripts/Transicion.gd
 pueblo_inicio.tscn::PackedScene::6442001940760494207::1797449634::0::1::::<><><>0<>0<><>::uid://c3bxa4a37jtie::::res://sprites/Suelo-Orfanato.png<>uid://ciblecllyaevr::::res://sprites/Gemini_Generated_Image_haj00khaj00khaj0-Photoroom.png<>uid://cqxcqvm3ion6h::::res://Personajes/Mary.tscn
 pueblo_interior.tscn::PackedScene::3979753697416916722::1797449634::0::1::::<><><>0<>0<><>::uid://c3bxa4a37jtie::::res://sprites/Suelo-Orfanato.png<>uid://ciblecllyaevr::::res://sprites/Gemini_Generated_Image_haj00khaj00khaj0-Photoroom.png<>uid://cqxcqvm3ion6h::::res://Personajes/Mary.tscn
-::res://Escenas/Esenario_combate/::1797640518
-Bosque.tscn::PackedScene::7860105443676035280::1797640518::0::1::::<><><>0<>0<><>::uid://cjnxivyt5g5ok::::res://sprites/Escenario-Bosquev2.png<>uid://cqxcqvm3ion6h::::res://Personajes/Mary.tscn
+::res://Escenas/Esenario_combate/::1797893234
+Bosque.tscn::PackedScene::7860105443676035280::1797893234::0::1::::<><><>0<>0<><>::uid://cjnxivyt5g5ok::::res://sprites/Escenario-Bosquev2.png<>uid://cqxcqvm3ion6h::::res://Personajes/Mary.tscn
 ::res://Escenas/Niveles/::1797449634
 nivel_1.tscn::PackedScene::3835928844445400778::1797449634::0::1::::<><><>0<>0<><>::uid://snvf4ce0ldq6::::res://sprites/concept ar.png<>uid://cqxcqvm3ion6h::::res://Personajes/Mary.tscn<>uid://co5bk8im14bry::::res://sprites/suelo.jpg<>uid://dyymdt4mx7qt1::::res://sprites/Traspasables3.png<>uid://dhrit2kvsntpf::::res://sprites/Estatua2.png<>uid://kfgsrocfafbx::::res://Objetos/llama.tscn
 ::res://Objetos/::1797449634
@@ -43,9 +43,10 @@ ian.gd::GDScript::8377806411567138580::1797449634::0::1::::<>CharacterBody2D<><>
 mary.gd::GDScript::8484411767878877818::1797634794::0::1::::<>CharacterBody2D<><>0<>0<><>::
 mary_humana.gd::GDScript::1275883861541859934::1797449634::0::1::::<>CharacterBody2D<><>0<>0<><>::
 Transicion.gd::GDScript::9030480234005934195::1797449634::0::1::::<>Area2D<><>0<>0<><>::
-::res://sprites/::1797639645
+::res://sprites/::1797893486
 ataque-daga-Mary.png::CompressedTexture2D::527702947587530643::1797536507::1797631010::1::::<><><>0<>0<>91740f7a1091c58819d9227ad0e79c21<>res://.godot/imported/ataque-daga-Mary.png-fc5487aa0b193428de446bb7a3d949a3.ctex::
 Atlas de aldea gótica en ruinas.png::CompressedTexture2D::3654138149609510714::1792169130::1792169131::1::::<><><>0<>0<>ca88ec094fa7af3a7da7d0479b5e5e50<>res://.godot/imported/Atlas de aldea gótica en ruinas.png-d6ce22198d5c5ffd677a58b9375c143a.ctex::
+bandido-encapuchado.png::CompressedTexture2D::7340470853228028570::1797893486::1797893487::1::::<><><>0<>0<>9bfa6e34fa0caab363229405f4f946c3<>res://.godot/imported/bandido-encapuchado.png-3aa2823ccdceee6cf581a879db316b36.ctex::
 Camino_Abajo.jpg::CompressedTexture2D::8825300987356141480::1790628245::1790628246::1::::<><><>0<>0<>64dcd431f0deb6f8f36971966768f2e7<>res://.godot/imported/Camino_Abajo.jpg-90537b006719110b1f5a599774fe1544.ctex::
 Camino_Desvio.jpg::CompressedTexture2D::9178169117268482731::1790628245::1790628246::1::::<><><>0<>0<>81347d0832521709f253c67c095c0089<>res://.godot/imported/Camino_Desvio.jpg-16a622da6f706212504ecc33bac50087.ctex::
 Camino_EnY.jpg::CompressedTexture2D::7689955100431873865::1790724471::1790724472::1::::<><><>0<>0<>77ad67b884132d52250225b521159d7b<>res://.godot/imported/Camino_EnY.jpg-3b6a031f01f36f6b0433b9423002de37.ctex::
