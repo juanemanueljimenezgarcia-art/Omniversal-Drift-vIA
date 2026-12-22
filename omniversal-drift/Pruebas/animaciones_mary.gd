@@ -7,19 +7,25 @@ func _initialize() -> void:
 	await pasos(2)
 	var sprite: AnimatedSprite2D = exploradora.sprite
 	var caminatas := {
-		"ui_left": "Caminar_lados", "ui_right": "Caminar_lados",
+		"ui_left": "Caminar_lados_exploracion", "ui_right": "Caminar_lados_exploracion",
 		"ui_up": "Caminar_Arriba", "ui_down": "Caminar_Abajo"
 	}
+	var reposo := {
+		"ui_left": "Idle_4", "ui_right": "Idle_4",
+		"ui_up": "Idle_5", "ui_down": "Idle_3"
+	}
+	if sprite.animation != &"Idle_3":
+		return fallo("Reposo inicial")
 	for accion in caminatas:
 		Input.action_press(accion)
 		await pasos(20)
 		Input.action_release(accion)
-		if sprite.frame == 0 or not sprite.is_playing():
+		if sprite.animation != caminatas[accion] or sprite.frame == 0 or not sprite.is_playing():
 			return fallo("Caminata " + accion)
 		await pasos(20)
-		if sprite.animation != caminatas[accion] or sprite.flip_h != (accion == "ui_left"):
+		if sprite.animation != reposo[accion] or sprite.flip_h != (accion == "ui_left"):
 			return fallo("Orientación " + accion)
-		if sprite.frame != 0 or sprite.is_playing():
+		if sprite.frame != 0 or exploradora.velocity != Vector2.ZERO:
 			return fallo("Primer fotograma " + accion)
 	exploradora.queue_free()
 	await process_frame

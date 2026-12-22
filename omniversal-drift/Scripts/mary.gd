@@ -31,7 +31,7 @@ var defendiendo: bool = false
 
 func _ready() -> void:
 	if modo_actual == Modo.EXPLORACION:
-		sprite.animation = &"Caminar_Abajo"
+		sprite.play(&"Idle_3")
 	sprite.animation_finished.connect(animacion_terminada)
 
 
@@ -59,7 +59,7 @@ func movimiento_exploracion() -> void:
 		"ui_left",
 		"ui_right",
 		"ui_up",
-        "ui_down"
+		"ui_down"
 	)
 
 	velocity = direccion * velocidad
@@ -68,7 +68,7 @@ func movimiento_exploracion() -> void:
 
 		if abs(direccion.x) > abs(direccion.y):
 			sprite.flip_h = direccion.x < 0
-			sprite.play("Caminar_lados")
+			sprite.play("Caminar_lados_exploracion")
 
 		else:
 			sprite.flip_h = false
@@ -79,7 +79,13 @@ func movimiento_exploracion() -> void:
 				sprite.play("Caminar_Abajo")
 
 	else:
-		sprite.stop()
+		match sprite.animation:
+			&"Caminar_lados_exploracion":
+				sprite.play(&"Idle_4")
+			&"Caminar_Arriba":
+				sprite.play(&"Idle_5")
+			&"Caminar_Abajo":
+				sprite.play(&"Idle_3")
 
 
 

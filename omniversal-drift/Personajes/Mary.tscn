@@ -178,11 +178,11 @@ region = Rect2(0, 748, 273, 366)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ojvgs"]
 atlas = ExtResource("1_qms2i")
-region = Rect2(1092, 0, 273, 383)
+region = Rect2(1092, 0, 273, 373)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_vlswh"]
 atlas = ExtResource("1_qms2i")
-region = Rect2(273, 383, 273, 383)
+region = Rect2(273, 373, 273, 373)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hp1a0"]
 atlas = ExtResource("4_k107k")
@@ -384,6 +384,23 @@ animations = [{
 }],
 "loop": 1,
 "name": &"Caminar_lados",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_72jys")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_61uvv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2tbmh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5ifef")
+}],
+"loop": 1,
+"name": &"Caminar_lados_exploracion",
 "speed": 5.0
 }, {
 "frames": [{
