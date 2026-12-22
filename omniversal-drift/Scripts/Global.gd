@@ -3,6 +3,8 @@ extends Node
 var punto_entrada := ""
 var _cambiando := false
 
+# Se reinicia al cerrar el juego, no al cambiar de escena.
+var derrotados: Dictionary[String, bool] = {}
 var enemigo_actual := ""
 var posicion_encuentro := Vector2.ZERO
 var volver_al_encuentro := false

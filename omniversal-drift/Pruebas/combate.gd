@@ -5,7 +5,6 @@ const MAPA = "res://Escenas/Escenarios/bosque_3.tscn"
 const ARENA = "res://Escenas/Esenario_combate/Bosque.tscn"
 
 func _initialize() -> void:
-	set_meta("archivo_prueba", "user://prueba_%d.cfg" % Time.get_ticks_usec())
 	change_scene_to_file(MAPA)
 	await scene_changed
 	var mary := get_first_node_in_group("jugador") as CharacterBody2D
@@ -15,7 +14,7 @@ func _initialize() -> void:
 	if not mary or bandido.position.x <= 320:
 		fallar("Grupo o patrulla")
 		return
-	mary.position = Vector2(260, 464)
+	mary.position = Vector2(260, 447)
 	for paso in 6:
 		await physics_frame
 	if bandido.velocity.x >= -100:
@@ -55,14 +54,12 @@ func _initialize() -> void:
 		return
 	await physics_frame
 	mary = get_first_node_in_group("jugador")
-	if current_scene.has_node("Bandido") or mary.position.distance_to(Vector2(260,464)) > 1:
+	if current_scene.has_node("Bandido") or mary.position.distance_to(Vector2(260,447)) > 1:
 		fallar("Punto de retorno o persistencia")
 		return
 	reload_current_scene()
 	await scene_changed
 	await physics_frame
-	var archivo: String = get_meta("archivo_prueba")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(archivo))
 	if current_scene.has_node("Bandido"):
 		fallar("Reaparición tras recargar")
 		return
@@ -77,7 +74,7 @@ func _initialize() -> void:
 		await atacar()
 	for paso in 100:
 		await physics_frame
-	if current_scene == arena or current_scene.scene_file_path != ARENA or FileAccess.file_exists(archivo):
+	if current_scene == arena or current_scene.scene_file_path != ARENA:
 		fallar("Reinicio de práctica")
 		return
 	print("Daño, victoria, retorno, persistencia y práctica correctos")

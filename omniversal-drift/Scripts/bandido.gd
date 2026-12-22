@@ -25,9 +25,7 @@ func _ready() -> void:
 		sprite.play("Idle")
 	else:
 		motion_mode = MOTION_MODE_FLOATING
-		var guardado := ConfigFile.new()
-		var archivo: String = get_tree().get_meta("archivo_prueba", "user://bandidos.cfg")
-		if guardado.load(archivo) == OK and guardado.get_value("derrotados", identificador, false):
+		if Global.derrotados.has(identificador):
 			queue_free()
 
 func _physics_process(delta: float) -> void:

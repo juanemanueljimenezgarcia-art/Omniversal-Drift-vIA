@@ -32,24 +32,15 @@ func _victoria() -> void:
 	$Interfaz/Victoria.show()
 	var practica := Global.enemigo_actual.is_empty()
 	if not practica:
-		var archivo: String = get_tree().get_meta("archivo_prueba", "user://bandidos.cfg")
-		var guardado := ConfigFile.new()
-		var error := guardado.load(archivo)
-		if error == OK or error == ERR_FILE_NOT_FOUND:
-			guardado.set_value("derrotados", Global.enemigo_actual, true)
-			error = guardado.save(archivo)
-		if error != OK:
-			$Interfaz/Victoria.text = "Victoria · No se pudo guardar"
-			push_error(error_string(error))
-		else:
-			Global.volver_al_encuentro = true
+		Global.derrotados[Global.enemigo_actual] = true
+		Global.volver_al_encuentro = true
 		Global.enemigo_actual = ""
 	await get_tree().create_timer(1.1).timeout
 	if practica:
 		# F6 permite repetir la prueba sin afectar a la partida.
 		get_tree().reload_current_scene()
 	else:
-		Global.cambiar_escena(MAPA, "" if Global.volver_al_encuentro else "EntradaBosque3_1")
+		Global.cambiar_escena(MAPA, "")
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not terminado and event.is_pressed() and not event.is_echo() and event.keycode == KEY_ESCAPE:
