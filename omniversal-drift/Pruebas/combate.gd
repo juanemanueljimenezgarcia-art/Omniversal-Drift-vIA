@@ -28,15 +28,17 @@ func _initialize() -> void:
 	if mary.modo_actual != mary.Modo.COMBATE or not bandido.modo_combate:
 		fallar("Modos de combate")
 		return
+	var inicio_x := mary.position.x
 	# La primera embestida debe descontar una sola vez.
 	if not await esperar_carga(bandido) or mary.vida != 4 or mary.sprite.animation != &"Daño":
 		fallar("Daño de embestida")
 		return
 	for paso in 30:
 		await physics_frame
-	if mary.vida != 4:
-		fallar("Impacto repetido")
+	if mary.vida != 4 or mary.position.x <= inicio_x:
+		fallar("Daño o retroceso hacia la derecha")
 		return
+	mary.sprite.flip_h = true
 	Input.action_press("defender")
 	var bloqueo := await esperar_carga(bandido)
 	Input.action_release("defender")
@@ -46,6 +48,25 @@ func _initialize() -> void:
 	if not await esperar_carga(bandido, true) or mary.vida != 4 or mary.position.x >= bandido.position.x:
 		fallar("Esquiva por salto")
 		return
+	# Tras el salto el bandido queda a la derecha, detrás del escudo.
+	inicio_x = mary.position.x
+	Input.action_press("defender")
+	if not await esperar_carga(bandido) or mary.vida != 3 or mary.defendiendo:
+		fallar("Embestida por la espalda")
+		return
+	Input.action_release("defender")
+	for paso in 30:
+		await physics_frame
+	if mary.position.x >= inicio_x:
+		fallar("Retroceso hacia la izquierda")
+		return
+	inicio_x = mary.position.x
+	mary.sprite.flip_h = false
+	Input.action_press("defender")
+	if not await esperar_carga(bandido) or mary.vida != 3 or mary.position.x != inicio_x:
+		fallar("Bloqueo desde la derecha")
+		return
+	Input.action_release("defender")
 	mary.vida = 1
 	if not await esperar_carga(bandido) or mary.vida != 0 or not current_scene.terminado:
 		fallar("Derrota")
@@ -73,6 +94,7 @@ func _initialize() -> void:
 	if bandido.vida != 3:
 		fallar("Ataque de espaldas")
 		return
+	mary.sprite.flip_h = true
 	Input.action_press("defender")
 	if not await esperar_carga(bandido):
 		fallar("Preparar contraataque")

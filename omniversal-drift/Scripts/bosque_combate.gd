@@ -32,7 +32,7 @@ func _actualizar_vida() -> void:
 func _impacto(cantidad: int) -> void:
 	if terminado:
 		return
-	mary.recibir_embestida(cantidad)
+	mary.recibir_embestida(cantidad, bandido.global_position.x)
 	_actualizar_vida()
 	if mary.vida == 0:
 		_finalizar(false)
@@ -41,10 +41,10 @@ func _finalizar(victoria: bool) -> void:
 	terminado = true
 	if victoria:
 		bandido.hide()
+		mary.set_physics_process(false)
 	else:
 		$Interfaz/Victoria.text = "Derrota"
 	bandido.process_mode = Node.PROCESS_MODE_DISABLED
-	mary.set_physics_process(false)
 	$Interfaz/Victoria.show()
 	var practica := Global.enemigo_actual.is_empty()
 	if not practica:

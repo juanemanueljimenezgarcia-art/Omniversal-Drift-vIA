@@ -6,6 +6,7 @@ signal ataque_iniciado
 @export_range(1, 100) var vida_maxima := 5
 @onready var vida := vida_maxima
 var tiempo_dano := 0.0
+@export_range(0, 400) var impulso_retroceso := 260.0
 
 @export_range(1, 100) var dano := 1
 @export var alcance := 64.0
@@ -90,9 +91,9 @@ func movimiento_combate(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y += gravedad * delta
 
-	if tiempo_dano > 0:
+	if tiempo_dano > 0 or vida == 0:
 		tiempo_dano -= delta
-		velocity.x = 0
+		velocity.x = move_toward(velocity.x, 0.0, 1400.0 * delta)
 		return
 
 	# Mantener animacion de ataque
@@ -163,14 +164,18 @@ func animacion_terminada() -> void:
 			sprite.pause()
 			sprite.frame = sprite.sprite_frames.get_frame_count("Defensa_Mary") - 1
 
-func recibir_embestida(cantidad: int) -> void:
+func recibir_embestida(cantidad: int, origen_x: float) -> void:
 	if modo_actual != Modo.COMBATE or vida <= 0:
 		return
-	if defendiendo:
+	var lado := signf(origen_x - global_position.x)
+	var frente := -1.0 if sprite.flip_h else 1.0
+	if defendiendo and lado == frente:
 		sprite.modulate = Color("70eeff")
 	else:
 		vida = maxi(0, vida - cantidad)
 		atacando = false
+		defendiendo = false
+		velocity.x = -lado * impulso_retroceso
 		tiempo_dano = 0.35
 		sprite.play("Daño")
 		sprite.modulate = Color("ff7566")
