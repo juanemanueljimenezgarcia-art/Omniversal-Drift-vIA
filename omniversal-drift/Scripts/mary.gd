@@ -23,6 +23,9 @@ enum Modo {
 
 @onready var sprite: AnimatedSprite2D = $AnimacionesMary
 
+var victoria := false
+var reposo := &"Idle_3"
+var tiempo_quieta := 0.0
 var atacando: bool = false
 var defendiendo: bool = false
 
@@ -63,6 +66,7 @@ func movimiento_exploracion() -> void:
 	if direccion != Vector2.ZERO:
 
 		if abs(direccion.x) > abs(direccion.y):
+			reposo = &"Idle_1"
 			sprite.flip_h = direccion.x < 0
 			sprite.play("Caminar_lados")
 
@@ -70,12 +74,14 @@ func movimiento_exploracion() -> void:
 			sprite.flip_h = false
 
 			if direccion.y < 0:
+				reposo = &"Idle_2"
 				sprite.play("Caminar_Arriba")
 			else:
+				reposo = &"Idle_3"
 				sprite.play("Caminar_Abajo")
 
 	else:
-		sprite.stop()
+		sprite.play(reposo)
 
 
 
@@ -87,9 +93,18 @@ func movimiento_combate(delta: float) -> void:
 
 	motion_mode = MOTION_MODE_GROUNDED
 
+	if sprite.animation != &"Idle_1":
+		tiempo_quieta = 0.0
+
 	# Gravedad
 	if not is_on_floor():
 		velocity.y += gravedad * delta
+
+	if victoria:
+		velocity.x = 0
+		if is_on_floor() and sprite.animation != &"Provocacion":
+			sprite.play("Provocacion")
+		return
 
 	if tiempo_dano > 0 or vida == 0:
 		tiempo_dano -= delta
@@ -135,7 +150,8 @@ func movimiento_combate(delta: float) -> void:
 	if Input.is_action_just_pressed("atacar"):
 		atacando = true
 		velocity.x = 0
-		sprite.play("Ataque_Mary")
+		var en_aire := not is_on_floor() or velocity.y < 0
+		sprite.play("Ataque_aereo" if en_aire else "Ataque_Mary")
 		ataque_iniciado.emit()
 		return
 
@@ -147,7 +163,14 @@ func movimiento_combate(delta: float) -> void:
 		sprite.play("Caminar_lados")
 
 	else:
-		sprite.play("Idle_1")
+		# Una acción o movimiento puede interrumpir el gesto en cualquier momento.
+		if Input.is_action_just_pressed("provocar"):
+			sprite.play("Provocacion")
+		elif sprite.animation in [&"Provocacion", &"Inactivo"] and sprite.is_playing():
+			return
+		else:
+			tiempo_quieta += delta
+			sprite.play("Inactivo" if tiempo_quieta >= 4.0 else "Idle_1")
 
 
 # =====================================
@@ -156,7 +179,7 @@ func movimiento_combate(delta: float) -> void:
 
 func animacion_terminada() -> void:
 
-	if sprite.animation == "Ataque_Mary":
+	if sprite.animation in [&"Ataque_Mary", &"Ataque_aereo"]:
 		atacando = false
 
 	elif sprite.animation == "Defensa_Mary":
@@ -177,6 +200,6 @@ func recibir_embestida(cantidad: int, origen_x: float) -> void:
 		defendiendo = false
 		velocity.x = -lado * impulso_retroceso
 		tiempo_dano = 0.35
-		sprite.play("Daño")
+		sprite.play("Muerte_Mary" if vida == 0 else "Daño")
 		sprite.modulate = Color("ff7566")
 	create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.25)

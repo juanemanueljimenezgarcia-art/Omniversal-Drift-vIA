@@ -15,7 +15,7 @@ func _physics_process(_delta: float) -> void:
 	if terminado or not impacto_pendiente or not mary.atacando:
 		return
 	# La daga se extiende en los fotogramas 3 y 4 de los cinco del ataque.
-	if mary.sprite.animation != &"Ataque_Mary" or mary.sprite.frame not in [2, 3]:
+	if mary.sprite.animation not in [&"Ataque_Mary", &"Ataque_aereo"] or mary.sprite.frame not in [2, 3]:
 		return
 	var distancia: Vector2 = bandido.global_position - mary.global_position
 	var frente := -1 if mary.sprite.flip_h else 1
@@ -41,7 +41,7 @@ func _finalizar(victoria: bool) -> void:
 	terminado = true
 	if victoria:
 		bandido.hide()
-		mary.set_physics_process(false)
+		mary.victoria = true
 	else:
 		$Interfaz/Victoria.text = "Derrota"
 	bandido.process_mode = Node.PROCESS_MODE_DISABLED
