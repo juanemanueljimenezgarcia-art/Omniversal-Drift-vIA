@@ -1,6 +1,11 @@
 
 extends CharacterBody2D
 
+signal ataque_iniciado
+
+@export_range(1, 100) var dano := 1
+@export var alcance := 64.0
+
 enum Modo {
 	EXPLORACION,
 	COMBATE
@@ -121,6 +126,7 @@ func movimiento_combate(delta: float) -> void:
 		atacando = true
 		velocity.x = 0
 		sprite.play("Ataque_Mary")
+		ataque_iniciado.emit()
 		return
 
 	# Animaciones

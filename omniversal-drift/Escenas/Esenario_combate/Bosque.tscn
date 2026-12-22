@@ -1450,3 +1450,17 @@ limit_left = -653
 limit_top = -243
 limit_right = 296
 limit_bottom = 77
+
+[node name="Interfaz" type="CanvasLayer" parent="."]
+
+[node name="Victoria" type="Label" parent="Interfaz"]
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 56.0
+offset_bottom = 120.0
+theme_override_colors/font_color = Color(1, 0.898, 0.659, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 32
+text = "Victoria"
+horizontal_alignment = 1

@@ -3,6 +3,17 @@ extends Node
 var punto_entrada := ""
 var _cambiando := false
 
+var enemigo_actual := ""
+var posicion_encuentro := Vector2.ZERO
+var volver_al_encuentro := false
+
+func iniciar_encuentro(destino: String, enemigo: String, posicion: Vector2) -> void:
+	if _cambiando:
+		return
+	enemigo_actual = enemigo
+	posicion_encuentro = posicion
+	cambiar_escena(destino, "")
+
 func cambiar_escena(destino: String, entrada: String) -> void:
 	if _cambiando:
 		return

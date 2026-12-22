@@ -29,53 +29,66 @@ func _initialize() -> void:
 	if mary.modo_actual != mary.Modo.COMBATE or not bandido.modo_combate:
 		fallar("Modos de combate")
 		return
-	var salto := false
-	var carga := false
-	var recuperacion := false
-	for paso in 200:
-		await physics_frame
-		if bandido.estado == bandido.Estado.PREPARACION and bandido.restante < 0.18 and not salto:
-			Input.action_press("saltar")
-			salto = true
-		elif salto:
-			Input.action_release("saltar")
-		if bandido.estado == bandido.Estado.EMBESTIDA and bandido.velocity.x > 0:
-			carga = true
-		if bandido.estado == bandido.Estado.RECUPERACION:
-			recuperacion = true
-			break
-	if not (salto and carga and recuperacion and bandido.position.x > mary.position.x):
-		fallar("Esquiva por salto y recuperación")
+	var origen: float = bandido.position.x
+	await atacar()
+	if bandido.vida != 3 or bandido.position.x != origen:
+		fallar("Ataque lejano o movimiento del muñeco")
 		return
-	var inicio: float = bandido.position.x
-	mary.position.x = 110
-	for paso in 90:
-		await physics_frame
-	if bandido.position.x <= inicio + 30:
-		fallar("Acercamiento lateral")
+	mary.position.x = origen + 54
+	mary.sprite.flip_h = false
+	await atacar()
+	if bandido.vida != 3:
+		fallar("Ataque de espaldas")
 		return
-	var evento := InputEventKey.new()
-	evento.keycode = KEY_ESCAPE
-	evento.pressed = true
-	Input.parse_input_event(evento)
-	if not await llegar(MAPA) or not current_scene.has_node("Bandido"):
+	mary.sprite.flip_h = true
+	for vida in [2, 1]:
+		await atacar()
+		if bandido.vida != vida:
+			fallar("Daño por ataque")
+			return
+	await atacar()
+	if not current_scene.terminado or bandido.vida != 0:
+		fallar("Victoria")
+		return
+	if not await llegar(MAPA):
 		fallar("Regreso al bosque")
 		return
-	var archivo: String = get_meta("archivo_prueba")
-	var progreso := ConfigFile.new()
-	progreso.set_value("derrotados", "bosque_3_camino", true)
-	if progreso.save(archivo) != OK:
-		fallar("Guardado de prueba")
+	await physics_frame
+	mary = get_first_node_in_group("jugador")
+	if current_scene.has_node("Bandido") or mary.position.distance_to(Vector2(260,464)) > 1:
+		fallar("Punto de retorno o persistencia")
 		return
 	reload_current_scene()
 	await scene_changed
 	await physics_frame
+	var archivo: String = get_meta("archivo_prueba")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(archivo))
 	if current_scene.has_node("Bandido"):
-		fallar("Persistencia anterior")
+		fallar("Reaparición tras recargar")
 		return
-	print("Encuentro y regreso correctos")
+	# Abrir el combate directamente equivale a una prueba desde el editor.
+	change_scene_to_file(ARENA)
+	await scene_changed
+	var arena := current_scene
+	mary = get_first_node_in_group("jugador")
+	mary.position.x = -347
+	mary.sprite.flip_h = false
+	for paso in 3:
+		await atacar()
+	for paso in 100:
+		await physics_frame
+	if current_scene == arena or current_scene.scene_file_path != ARENA or FileAccess.file_exists(archivo):
+		fallar("Reinicio de práctica")
+		return
+	print("Daño, victoria, retorno, persistencia y práctica correctos")
 	quit()
+
+func atacar() -> void:
+	Input.action_press("atacar")
+	await physics_frame
+	Input.action_release("atacar")
+	for paso in 36:
+		await physics_frame
 
 func llegar(ruta: String) -> bool:
 	for paso in 130:
