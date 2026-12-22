@@ -6,7 +6,7 @@ signal ataque_iniciado
 @export_range(1, 100) var vida_maxima := 5
 @onready var vida := vida_maxima
 var tiempo_dano := 0.0
-@export_range(0, 400) var impulso_retroceso := 260.0
+@export_range(0, 10000) var impulso_retroceso := 600.0
 
 @export_range(1, 100) var dano := 1
 @export var alcance := 64.0

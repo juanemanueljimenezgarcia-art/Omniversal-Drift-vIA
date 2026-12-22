@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://ds46a0xxjfd2a" path="res://Scripts/mary.gd" id="1_gdpn1"]
 [ext_resource type="Texture2D" uid="uid://fmpmckb06nay" path="res://sprites/Mary-Sprite1.png" id="1_qms2i"]
 [ext_resource type="Texture2D" uid="uid://hrvgqfnb4bm6" path="res://sprites/ataque-daga-Mary.png" id="2_4w4v2"]
+[ext_resource type="Texture2D" uid="uid://dcsaqya046335" path="res://sprites/Mary_Muerte.png" id="3_hp1a0"]
 [ext_resource type="Texture2D" uid="uid://cwc61v3rkk6wv" path="res://sprites/Mary-salto-escudo-ataqueV2.png" id="4_hp1a0"]
 [ext_resource type="Texture2D" uid="uid://c4unku6p5m6sp" path="res://sprites/Mary-idle.png" id="4_k107k"]
 
@@ -25,6 +26,18 @@ region = Rect2(945, 0, 315, 533)
 [sub_resource type="AtlasTexture" id="AtlasTexture_a1jaw"]
 atlas = ExtResource("2_4w4v2")
 region = Rect2(1260, 0, 315, 533)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mu76o"]
+atlas = ExtResource("3_hp1a0")
+region = Rect2(0, 361, 290, 361)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fmnl8"]
+atlas = ExtResource("3_hp1a0")
+region = Rect2(556, 358, 278, 358)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slhag"]
+atlas = ExtResource("3_hp1a0")
+region = Rect2(855, 358, 285, 358)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_7d5xa"]
 atlas = ExtResource("1_qms2i")
@@ -174,6 +187,46 @@ region = Rect2(819, 766, 273, 383)
 atlas = ExtResource("4_k107k")
 region = Rect2(1092, 766, 273, 383)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_21c2g"]
+atlas = ExtResource("3_hp1a0")
+region = Rect2(0, 0, 285, 358)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_650t6"]
+atlas = ExtResource("3_hp1a0")
+region = Rect2(285, 0, 285, 358)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nucdy"]
+atlas = ExtResource("3_hp1a0")
+region = Rect2(570, 0, 285, 358)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vwnrw"]
+atlas = ExtResource("3_hp1a0")
+region = Rect2(855, 0, 285, 358)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t1wnl"]
+atlas = ExtResource("3_hp1a0")
+region = Rect2(1140, 0, 285, 358)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ojvgs"]
+atlas = ExtResource("3_hp1a0")
+region = Rect2(0, 720, 288, 360)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vlswh"]
+atlas = ExtResource("3_hp1a0")
+region = Rect2(288, 720, 288, 360)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ghisc"]
+atlas = ExtResource("3_hp1a0")
+region = Rect2(576, 720, 288, 360)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5bxuy"]
+atlas = ExtResource("3_hp1a0")
+region = Rect2(576, 720, 288, 360)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lm7jc"]
+atlas = ExtResource("3_hp1a0")
+region = Rect2(288, 720, 288, 360)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_w2f7y"]
 atlas = ExtResource("4_hp1a0")
 region = Rect2(0, 0, 272, 383)
@@ -214,6 +267,20 @@ animations = [{
 }],
 "loop": 0,
 "name": &"Ataque_Mary",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mu76o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fmnl8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slhag")
+}],
+"loop": 0,
+"name": &"Ataque_aereo",
 "speed": 5.0
 }, {
 "frames": [{
@@ -374,6 +441,46 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_21c2g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_650t6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nucdy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vwnrw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t1wnl")
+}],
+"loop": 1,
+"name": &"Muerte_Mary",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ojvgs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vlswh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ghisc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5bxuy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lm7jc")
+}],
+"loop": 1,
+"name": &"Provocacion",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_w2f7y")
 }, {
 "duration": 1.0,
@@ -407,7 +514,7 @@ script = ExtResource("1_gdpn1")
 [node name="AnimacionesMary" type="AnimatedSprite2D" parent="." unique_id=1040283447]
 scale = Vector2(0.2130337, 0.22248009)
 sprite_frames = SubResource("SpriteFrames_s7wsd")
-animation = &"Caminar_lados"
+animation = &"Ataque_Mary"
 
 [node name="CollisionMary" type="CollisionShape2D" parent="." unique_id=284175238]
 visible = false
