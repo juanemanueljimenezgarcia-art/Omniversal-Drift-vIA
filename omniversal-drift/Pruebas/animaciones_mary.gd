@@ -2,6 +2,28 @@
 extends SceneTree
 
 func _initialize() -> void:
+	var exploradora := preload("res://Personajes/Mary.tscn").instantiate()
+	root.add_child(exploradora)
+	await pasos(2)
+	var sprite: AnimatedSprite2D = exploradora.sprite
+	var caminatas := {
+		"ui_left": "Caminar_lados", "ui_right": "Caminar_lados",
+		"ui_up": "Caminar_Arriba", "ui_down": "Caminar_Abajo"
+	}
+	for accion in caminatas:
+		Input.action_press(accion)
+		await pasos(20)
+		Input.action_release(accion)
+		if sprite.frame == 0 or not sprite.is_playing():
+			return fallo("Caminata " + accion)
+		await pasos(20)
+		if sprite.animation != caminatas[accion] or sprite.flip_h != (accion == "ui_left"):
+			return fallo("Orientación " + accion)
+		if sprite.frame != 0 or sprite.is_playing():
+			return fallo("Primer fotograma " + accion)
+	exploradora.queue_free()
+	await process_frame
+	print("Exploración correcta en las cuatro direcciones")
 	change_scene_to_file("res://Escenas/Esenario_combate/Bosque.tscn")
 	await scene_changed
 	var mary := current_scene.get_node("Mary")

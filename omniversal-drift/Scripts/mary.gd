@@ -24,13 +24,14 @@ enum Modo {
 @onready var sprite: AnimatedSprite2D = $AnimacionesMary
 
 var victoria := false
-var reposo := &"Idle_3"
 var tiempo_quieta := 0.0
 var atacando: bool = false
 var defendiendo: bool = false
 
 
 func _ready() -> void:
+	if modo_actual == Modo.EXPLORACION:
+		sprite.animation = &"Caminar_Abajo"
 	sprite.animation_finished.connect(animacion_terminada)
 
 
@@ -66,7 +67,6 @@ func movimiento_exploracion() -> void:
 	if direccion != Vector2.ZERO:
 
 		if abs(direccion.x) > abs(direccion.y):
-			reposo = &"Idle_1"
 			sprite.flip_h = direccion.x < 0
 			sprite.play("Caminar_lados")
 
@@ -74,14 +74,12 @@ func movimiento_exploracion() -> void:
 			sprite.flip_h = false
 
 			if direccion.y < 0:
-				reposo = &"Idle_2"
 				sprite.play("Caminar_Arriba")
 			else:
-				reposo = &"Idle_3"
 				sprite.play("Caminar_Abajo")
 
 	else:
-		sprite.play(reposo)
+		sprite.stop()
 
 
 
