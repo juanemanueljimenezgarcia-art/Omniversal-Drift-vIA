@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cw7ymtqlehh2b"]
 
-[ext_resource type="Script" path="res://Scripts/bandido.gd" id="ia"]
 [ext_resource type="Texture2D" uid="uid://dct1qn1bm5bcc" path="res://sprites/bandido-encapuchado.png" id="1_sienw"]
+[ext_resource type="Script" uid="uid://bdmxrb83i35ad" path="res://Scripts/bandido.gd" id="ia"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_sienw"]
 atlas = ExtResource("1_sienw")
@@ -141,8 +141,8 @@ size = Vector2(35.5, 10.5)
 script = ExtResource("ia")
 
 [node name="Animacionbandido" type="AnimatedSprite2D" parent="." unique_id=179760607]
-position = Vector2(-1.624996, -2.000002)
-scale = Vector2(0.20238096, 0.2154047)
+position = Vector2(1, 0)
+scale = Vector2(0.22802195, 0.23563969)
 sprite_frames = SubResource("SpriteFrames_s7wsd")
 animation = &"Caminar_lados"
 

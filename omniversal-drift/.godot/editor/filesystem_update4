@@ -1,6 +1,5 @@
-res://Personajes/Mary.tscn
+res://Escenas/Escenarios/bosque_3.tscn
 res://tilesets/BosqueC1.tres
 res://tilesets/BosqueTilesetC2.tres
 res://tilesets/BosqueTileset.tres
-res://Scripts/mary.gd
-res://Escenas/Escenarios/bosque_3.tscn
+res://Personajes/Mary.tscn

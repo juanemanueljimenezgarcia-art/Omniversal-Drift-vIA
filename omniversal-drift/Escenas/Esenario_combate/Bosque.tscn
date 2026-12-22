@@ -1,9 +1,9 @@
 [gd_scene format=4 uid="uid://dj8q12ivbh3lc"]
 
-[ext_resource type="Script" path="res://Scripts/bosque_combate.gd" id="salida"]
 [ext_resource type="Texture2D" uid="uid://cjnxivyt5g5ok" path="res://sprites/Escenario-Bosquev2.png" id="1_vr0yq"]
 [ext_resource type="PackedScene" uid="uid://cqxcqvm3ion6h" path="res://Personajes/Mary.tscn" id="2_suxca"]
 [ext_resource type="PackedScene" uid="uid://cw7ymtqlehh2b" path="res://Personajes/enemigos/bandido.tscn" id="3_suxca"]
+[ext_resource type="Script" uid="uid://cy4gp4liyuabx" path="res://Scripts/bosque_combate.gd" id="salida"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_suxca"]
 texture = ExtResource("1_vr0yq")
@@ -1451,9 +1451,9 @@ limit_top = -243
 limit_right = 296
 limit_bottom = 77
 
-[node name="Interfaz" type="CanvasLayer" parent="."]
+[node name="Interfaz" type="CanvasLayer" parent="." unique_id=1176121701]
 
-[node name="Victoria" type="Label" parent="Interfaz"]
+[node name="Victoria" type="Label" parent="Interfaz" unique_id=350910500]
 visible = false
 anchors_preset = 10
 anchor_right = 1.0
@@ -1465,7 +1465,7 @@ theme_override_font_sizes/font_size = 32
 text = "Victoria"
 horizontal_alignment = 1
 
-[node name="Vida" type="Label" parent="Interfaz"]
+[node name="Vida" type="Label" parent="Interfaz" unique_id=1952139716]
 offset_left = 26.0
 offset_top = 20.0
 offset_right = 200.0
