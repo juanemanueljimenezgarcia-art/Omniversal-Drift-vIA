@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://bre85kx4ju5s"]
 
-[ext_resource type="PackedScene" path="res://Combate/Bandido.tscn" id="bandido"]
+[ext_resource type="PackedScene" uid="uid://cw7ymtqlehh2b" path="res://Personajes/enemigos/bandido.tscn" id="bandido"]
 [ext_resource type="Script" uid="uid://d1woxp0cvqe16" path="res://Scripts/Transicion.gd" id="transicion"]
 [ext_resource type="Script" uid="uid://b4igdei375aj" path="res://Scripts/Escenario.gd" id="escenario"]
 [ext_resource type="TileSet" uid="uid://cgo8aawuksvhu" path="res://tilesets/BosqueC1.tres" id="1_bmnae"]
@@ -66,3 +66,5 @@ position = Vector2(401, 1363)
 
 [node name="Bandido" parent="." instance=ExtResource("bandido")]
 position = Vector2(320, 464)
+identificador = "bosque_3_camino"
+escenario_combate = "res://Escenas/Esenario_combate/Bosque.tscn"

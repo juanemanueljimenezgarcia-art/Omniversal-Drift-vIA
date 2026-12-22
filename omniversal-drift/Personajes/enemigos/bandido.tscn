@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://cw7ymtqlehh2b"]
 
+[ext_resource type="Script" path="res://Scripts/bandido.gd" id="ia"]
 [ext_resource type="Texture2D" uid="uid://dct1qn1bm5bcc" path="res://sprites/bandido-encapuchado.png" id="1_sienw"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_sienw"]
@@ -137,6 +138,7 @@ size = Vector2(35.75, 10.5)
 size = Vector2(35.5, 10.5)
 
 [node name="bandido" type="CharacterBody2D" unique_id=616910041]
+script = ExtResource("ia")
 
 [node name="Animacionbandido" type="AnimatedSprite2D" parent="." unique_id=179760607]
 position = Vector2(-1.624996, -2.000002)
