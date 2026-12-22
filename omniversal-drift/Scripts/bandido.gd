@@ -1,6 +1,13 @@
 extends CharacterBody2D
 
-enum Estado { PATRULLA, PERSECUCION }
+signal impacto(cantidad: int)
+
+enum Estado { PATRULLA, PERSECUCION, ACERCAMIENTO, PREPARACION, EMBESTIDA, RECUPERACION }
+
+@export var alcance := 118.0
+@export var velocidad_embestida := 380.0
+@export_range(1, 100) var dano_embestida := 1
+var restante := 0.0
 
 @export var modo_combate := false
 @export var identificador := ""
@@ -22,6 +29,10 @@ var sentido := 1.0
 func _ready() -> void:
 	if modo_combate:
 		motion_mode = MOTION_MODE_GROUNDED
+		estado = Estado.ACERCAMIENTO
+		restante = 1.4
+		# Resolver la defensa de Mary antes de comprobar el impacto.
+		process_physics_priority = 1
 		sprite.play("Idle")
 	else:
 		motion_mode = MOTION_MODE_FLOATING
@@ -35,8 +46,16 @@ func _physics_process(delta: float) -> void:
 			return
 	var diferencia := jugador.global_position - global_position
 	if modo_combate:
-		velocity = Vector2(0, velocity.y + 980.0 * delta)
+		_combatir(diferencia, delta)
+		sprite.flip_h = sentido < 0
+		sprite.speed_scale = 2.0 if estado == Estado.EMBESTIDA else 1.0
+		sprite.play("Caminar_lados" if velocity.x != 0 else "Idle")
 		move_and_slide()
+		if estado == Estado.EMBESTIDA:
+			var separacion := jugador.global_position - global_position
+			if absf(separacion.x) <= 44 and absf(separacion.y) < 48 and separacion.x * sentido >= 0:
+				_recuperar()
+				impacto.emit(dano_embestida)
 		return
 	_explorar(diferencia)
 	_animar()
@@ -78,3 +97,43 @@ func _animar() -> void:
 	else:
 		sprite.flip_h = velocity.x < 0
 		sprite.play("Caminar_lados")
+
+func _combatir(diferencia: Vector2, delta: float) -> void:
+	restante -= delta
+	velocity.y += 980.0 * delta
+	velocity.x = 0
+	# Mantener el rumbo durante la preparación y la carga para permitir esquivarla.
+	match estado:
+		Estado.ACERCAMIENTO:
+			sentido = 1.0 if diferencia.x >= 0 else -1.0
+			if restante > 0:
+				return
+			if absf(diferencia.x) <= alcance and absf(diferencia.y) < 40 and is_on_floor():
+				estado = Estado.PREPARACION
+				restante = 0.62
+				sprite.self_modulate = Color("ffad60")
+			elif absf(diferencia.x) > 48:
+				velocity.x = sentido * 115
+		Estado.PREPARACION:
+			if restante <= 0:
+				sprite.self_modulate = Color.WHITE
+				estado = Estado.EMBESTIDA
+				restante = 0.34
+		Estado.EMBESTIDA:
+			velocity.x = sentido * velocidad_embestida
+			if restante <= 0 or is_on_wall():
+				_recuperar()
+		Estado.RECUPERACION:
+			if restante <= 0:
+				estado = Estado.ACERCAMIENTO
+	# No perseguir a Mary fuera del suelo transitable.
+	if velocity.x != 0 and is_on_floor():
+		var pies := global_position + Vector2(signf(velocity.x) * 24, 25)
+		var rayo := PhysicsRayQueryParameters2D.create(pies, pies + Vector2.DOWN * 24, collision_mask, [get_rid(), jugador.get_rid()])
+		if get_world_2d().direct_space_state.intersect_ray(rayo).is_empty():
+			velocity.x = 0
+
+func _recuperar() -> void:
+	velocity.x = 0
+	estado = Estado.RECUPERACION
+	restante = 1.35

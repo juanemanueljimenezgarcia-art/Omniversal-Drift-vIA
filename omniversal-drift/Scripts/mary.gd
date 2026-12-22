@@ -3,6 +3,10 @@ extends CharacterBody2D
 
 signal ataque_iniciado
 
+@export_range(1, 100) var vida_maxima := 5
+@onready var vida := vida_maxima
+var tiempo_dano := 0.0
+
 @export_range(1, 100) var dano := 1
 @export var alcance := 64.0
 
@@ -86,6 +90,11 @@ func movimiento_combate(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y += gravedad * delta
 
+	if tiempo_dano > 0:
+		tiempo_dano -= delta
+		velocity.x = 0
+		return
+
 	# Mantener animacion de ataque
 	if atacando:
 		velocity.x = 0
@@ -153,3 +162,16 @@ func animacion_terminada() -> void:
 		if defendiendo:
 			sprite.pause()
 			sprite.frame = sprite.sprite_frames.get_frame_count("Defensa_Mary") - 1
+
+func recibir_embestida(cantidad: int) -> void:
+	if modo_actual != Modo.COMBATE or vida <= 0:
+		return
+	if defendiendo:
+		sprite.modulate = Color("70eeff")
+	else:
+		vida = maxi(0, vida - cantidad)
+		atacando = false
+		tiempo_dano = 0.35
+		sprite.play("Daño")
+		sprite.modulate = Color("ff7566")
+	create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.25)

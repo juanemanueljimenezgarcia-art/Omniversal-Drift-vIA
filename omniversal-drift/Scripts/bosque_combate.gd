@@ -7,6 +7,8 @@ var impacto_pendiente := false
 var terminado := false
 
 func _ready() -> void:
+	bandido.impacto.connect(_impacto)
+	_actualizar_vida()
 	mary.ataque_iniciado.connect(func(): impacto_pendiente = true)
 
 func _physics_process(_delta: float) -> void:
@@ -22,25 +24,40 @@ func _physics_process(_delta: float) -> void:
 	impacto_pendiente = false
 	bandido.recibir_dano(mary.dano)
 	if bandido.vida == 0:
-		_victoria()
+		_finalizar(true)
 
-func _victoria() -> void:
+func _actualizar_vida() -> void:
+	$Interfaz/Vida.text = "Mary   %d / %d" % [mary.vida, mary.vida_maxima]
+
+func _impacto(cantidad: int) -> void:
+	if terminado:
+		return
+	mary.recibir_embestida(cantidad)
+	_actualizar_vida()
+	if mary.vida == 0:
+		_finalizar(false)
+
+func _finalizar(victoria: bool) -> void:
 	terminado = true
-	bandido.hide()
+	if victoria:
+		bandido.hide()
+	else:
+		$Interfaz/Victoria.text = "Derrota"
 	bandido.process_mode = Node.PROCESS_MODE_DISABLED
 	mary.set_physics_process(false)
 	$Interfaz/Victoria.show()
 	var practica := Global.enemigo_actual.is_empty()
 	if not practica:
-		Global.derrotados[Global.enemigo_actual] = true
-		Global.volver_al_encuentro = true
+		if victoria:
+			Global.derrotados[Global.enemigo_actual] = true
+		Global.volver_al_encuentro = victoria
 		Global.enemigo_actual = ""
 	await get_tree().create_timer(1.1).timeout
 	if practica:
 		# F6 permite repetir la prueba sin afectar a la partida.
 		get_tree().reload_current_scene()
 	else:
-		Global.cambiar_escena(MAPA, "")
+		Global.cambiar_escena(MAPA, "" if victoria else "EntradaBosque3_1")
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not terminado and event.is_pressed() and not event.is_echo() and event.keycode == KEY_ESCAPE:

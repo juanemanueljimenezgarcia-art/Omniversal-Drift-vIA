@@ -28,10 +28,44 @@ func _initialize() -> void:
 	if mary.modo_actual != mary.Modo.COMBATE or not bandido.modo_combate:
 		fallar("Modos de combate")
 		return
+	# La primera embestida debe descontar una sola vez.
+	if not await esperar_carga(bandido) or mary.vida != 4 or mary.sprite.animation != &"Daño":
+		fallar("Daño de embestida")
+		return
+	for paso in 30:
+		await physics_frame
+	if mary.vida != 4:
+		fallar("Impacto repetido")
+		return
+	Input.action_press("defender")
+	var bloqueo := await esperar_carga(bandido)
+	Input.action_release("defender")
+	if not bloqueo or mary.vida != 4 or not mary.defendiendo:
+		fallar("Bloqueo")
+		return
+	if not await esperar_carga(bandido, true) or mary.vida != 4 or mary.position.x >= bandido.position.x:
+		fallar("Esquiva por salto")
+		return
+	mary.vida = 1
+	if not await esperar_carga(bandido) or mary.vida != 0 or not current_scene.terminado:
+		fallar("Derrota")
+		return
+	if not await llegar(MAPA) or not current_scene.has_node("Bandido"):
+		fallar("Regreso tras la derrota")
+		return
+	get_first_node_in_group("jugador").position = Vector2(260, 447)
+	if not await llegar(ARENA):
+		fallar("Reintento")
+		return
+	mary = get_first_node_in_group("jugador")
+	bandido = current_scene.get_node("bandido")
+	if mary.vida != mary.vida_maxima:
+		fallar("Vida inicial")
+		return
 	var origen: float = bandido.position.x
 	await atacar()
 	if bandido.vida != 3 or bandido.position.x != origen:
-		fallar("Ataque lejano o movimiento del muñeco")
+		fallar("Ataque lejano o movimiento prematuro")
 		return
 	mary.position.x = origen + 54
 	mary.sprite.flip_h = false
@@ -39,6 +73,12 @@ func _initialize() -> void:
 	if bandido.vida != 3:
 		fallar("Ataque de espaldas")
 		return
+	Input.action_press("defender")
+	if not await esperar_carga(bandido):
+		fallar("Preparar contraataque")
+		return
+	Input.action_release("defender")
+	await physics_frame
 	mary.sprite.flip_h = true
 	for vida in [2, 1]:
 		await atacar()
@@ -97,3 +137,18 @@ func llegar(ruta: String) -> bool:
 func fallar(motivo: String) -> void:
 	push_error(motivo)
 	quit(1)
+
+func esperar_carga(bandido: Node, saltar := false) -> bool:
+	var aviso := false
+	for paso in 250:
+		await physics_frame
+		if bandido.estado == bandido.Estado.PREPARACION:
+			aviso = true
+			if saltar and bandido.restante < 0.20:
+				Input.action_press("saltar")
+				await physics_frame
+				Input.action_release("saltar")
+				saltar = false
+		if aviso and bandido.estado == bandido.Estado.RECUPERACION:
+			return true
+	return false
