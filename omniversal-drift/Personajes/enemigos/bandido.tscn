@@ -2,6 +2,46 @@
 
 [ext_resource type="Texture2D" uid="uid://dct1qn1bm5bcc" path="res://sprites/bandido-encapuchado.png" id="1_sienw"]
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_sienw"]
+atlas = ExtResource("1_sienw")
+region = Rect2(0, 766, 273, 383)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_teo61"]
+atlas = ExtResource("1_sienw")
+region = Rect2(273, 766, 273, 383)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b8php"]
+atlas = ExtResource("1_sienw")
+region = Rect2(546, 766, 273, 383)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_illr0"]
+atlas = ExtResource("1_sienw")
+region = Rect2(819, 766, 273, 383)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4qsxs"]
+atlas = ExtResource("1_sienw")
+region = Rect2(1092, 766, 273, 383)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nca4v"]
+atlas = ExtResource("1_sienw")
+region = Rect2(0, 383, 273, 383)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_18hym"]
+atlas = ExtResource("1_sienw")
+region = Rect2(273, 383, 273, 383)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_64p1p"]
+atlas = ExtResource("1_sienw")
+region = Rect2(546, 383, 273, 383)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tx8mw"]
+atlas = ExtResource("1_sienw")
+region = Rect2(819, 383, 273, 383)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sms24"]
+atlas = ExtResource("1_sienw")
+region = Rect2(1092, 383, 273, 383)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_ahtcm"]
 atlas = ExtResource("1_sienw")
 region = Rect2(0, 0, 273, 383)
@@ -24,6 +64,46 @@ region = Rect2(1092, 0, 273, 383)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_s7wsd"]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sienw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_teo61")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b8php")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_illr0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4qsxs")
+}],
+"loop": 1,
+"name": &"Caminar_abajo",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nca4v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_18hym")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_64p1p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tx8mw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sms24")
+}],
+"loop": 1,
+"name": &"Caminar_arriba",
+"speed": 5.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_ahtcm")
@@ -63,8 +143,6 @@ position = Vector2(-1.624996, -2.000002)
 scale = Vector2(0.20238096, 0.2154047)
 sprite_frames = SubResource("SpriteFrames_s7wsd")
 animation = &"Caminar_lados"
-frame = 3
-frame_progress = 0.16248383
 
 [node name="CollisionBandido" type="CollisionShape2D" parent="." unique_id=1066162816]
 visible = false
