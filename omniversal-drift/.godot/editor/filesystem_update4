@@ -1,5 +1,4 @@
-res://Escenas/Escenarios/bosque_3.tscn
+res://Personajes/enemigos/bandido.tscn
 res://tilesets/BosqueC1.tres
 res://tilesets/BosqueTilesetC2.tres
 res://tilesets/BosqueTileset.tres
-res://Personajes/Mary.tscn
