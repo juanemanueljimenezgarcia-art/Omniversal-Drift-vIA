@@ -42,8 +42,17 @@ func _initialize() -> void:
 	Input.action_press("defender")
 	var bloqueo := await esperar_carga(bandido)
 	Input.action_release("defender")
-	if bandido.sprite.animation != &"Retroceso" or not bloqueo or mary.vida != 4 or not mary.defendiendo:
+	if not bloqueo or mary.vida != 4 or not mary.defendiendo:
 		fallar("Bloqueo")
+		return
+	var antes: float = bandido.position.x
+	var retrocedio := false
+	for paso in 40:
+		await physics_frame
+		if bandido.sprite.animation == &"Retroceso":
+			retrocedio = true
+	if not retrocedio or bandido.position.x >= antes - 40:
+		fallar("Retirada tras bloquear")
 		return
 	if not await esperar_carga(bandido, true) or mary.vida != 4 or mary.position.x >= bandido.position.x:
 		fallar("Esquiva por salto")
@@ -102,6 +111,15 @@ func _initialize() -> void:
 	Input.action_release("defender")
 	await physics_frame
 	mary.sprite.flip_h = true
+	# Seguir al bandido tras la retirada para contraatacar.
+	for paso in 40:
+		await physics_frame
+	Input.action_press("ui_left")
+	for paso in 45:
+		await physics_frame
+		if mary.position.x - bandido.position.x < 49:
+			break
+	Input.action_release("ui_left")
 	var reacciones: Array[StringName] = []
 	bandido.sprite.animation_changed.connect(func(): reacciones.append(bandido.sprite.animation))
 	for vida in [2, 1]:

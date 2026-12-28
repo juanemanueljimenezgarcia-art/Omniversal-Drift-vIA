@@ -5,7 +5,12 @@ signal impacto(cantidad: int)
 enum Estado { PATRULLA, PERSECUCION, ACERCAMIENTO, PREPARACION, EMBESTIDA, RECUPERACION }
 
 @export var alcance := 118.0
-@export var velocidad_embestida := 380.0
+@export var velocidad_embestida := 420.0
+@export var radio_retroceso := 85.0
+@export var distancia_retroceso := 48.0
+var retirada_pendiente := false
+var tiempo_retroceso := 0.0
+const DURACION_RETROCESO := 0.30
 @export_range(1, 100) var dano_embestida := 1
 var restante := 0.0
 
@@ -50,13 +55,13 @@ func _physics_process(delta: float) -> void:
 		sprite.flip_h = sentido < 0
 		if estado == Estado.ACERCAMIENTO:
 			sprite.play("Correr" if velocity.x != 0 else "Idle_1")
-		elif estado == Estado.RECUPERACION and not sprite.is_playing():
+		elif estado == Estado.RECUPERACION and not retirada_pendiente and not sprite.is_playing():
 			sprite.play("Idle_1")
 		move_and_slide()
 		if estado == Estado.EMBESTIDA:
 			var separacion := jugador.global_position - global_position
 			if absf(separacion.x) <= 44 and absf(separacion.y) < 48 and separacion.x * sentido >= 0:
-				_recuperar()
+				_fin_embestida()
 				impacto.emit(dano_embestida)
 		return
 	_explorar(diferencia)
@@ -122,7 +127,7 @@ func _combatir(diferencia: Vector2, delta: float) -> void:
 				return
 			if absf(diferencia.x) <= alcance and absf(diferencia.y) < 40 and is_on_floor():
 				estado = Estado.PREPARACION
-				restante = 0.62
+				restante = 0.55
 				sprite.animation = &"Embestida"
 				sprite.stop()
 				sprite.self_modulate = Color("ffad60")
@@ -132,13 +137,22 @@ func _combatir(diferencia: Vector2, delta: float) -> void:
 			if restante <= 0:
 				sprite.self_modulate = Color.WHITE
 				estado = Estado.EMBESTIDA
-				restante = 0.34
-				sprite.play("Embestida")
+				restante = 0.31
+				sprite.play("Embestida", 1.12)
 		Estado.EMBESTIDA:
 			velocity.x = sentido * velocidad_embestida
 			if restante <= 0 or is_on_wall():
-				_recuperar()
+				_fin_embestida()
 		Estado.RECUPERACION:
+			# Terminar el golpe incluso si Mary estaba a quemarropa.
+			if retirada_pendiente and not sprite.is_playing():
+				retirada_pendiente = false
+				tiempo_retroceso = DURACION_RETROCESO
+				sprite.play("Retroceso")
+			if tiempo_retroceso > 0:
+				var paso := minf(delta, tiempo_retroceso)
+				velocity.x = -sentido * distancia_retroceso / DURACION_RETROCESO * paso / delta
+				tiempo_retroceso -= paso
 			if restante <= 0:
 				estado = Estado.ACERCAMIENTO
 	# No perseguir a Mary fuera del suelo transitable.
@@ -148,7 +162,14 @@ func _combatir(diferencia: Vector2, delta: float) -> void:
 		if get_world_2d().direct_space_state.intersect_ray(rayo).is_empty():
 			velocity.x = 0
 
+func _fin_embestida() -> void:
+	_recuperar()
+	var separacion := jugador.global_position - global_position
+	retirada_pendiente = separacion.length() <= radio_retroceso and separacion.x * sentido >= 0
+
 func _recuperar() -> void:
+	retirada_pendiente = false
+	tiempo_retroceso = 0.0
 	velocity.x = 0
 	estado = Estado.RECUPERACION
-	restante = 1.35
+	restante = 1.20

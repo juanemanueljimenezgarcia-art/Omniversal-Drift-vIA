@@ -34,8 +34,6 @@ func _impacto(cantidad: int) -> void:
 		return
 	mary.recibir_embestida(cantidad, bandido.global_position.x)
 	_actualizar_vida()
-	if mary.defendiendo:
-		bandido.sprite.play("Retroceso")
 	if mary.vida == 0:
 		_finalizar(false)
 
