@@ -2,13 +2,16 @@ extends CharacterBody2D
 
 signal impacto(cantidad: int)
 
-enum Estado { PATRULLA, PERSECUCION, ACERCAMIENTO, PREPARACION, EMBESTIDA, RECUPERACION }
+enum Estado { PATRULLA, PERSECUCION, ACERCAMIENTO, PREPARACION, EMBESTIDA, RECUPERACION, RETIRADA }
 
 @export var alcance := 118.0
 @export var velocidad_embestida := 420.0
 @export var radio_retroceso := 85.0
 @export var distancia_retroceso := 150.0
+@export_range(0, 10000) var impulso_dano := 600.0
+var empuje := 0.0
 var retirada_pendiente := false
+var pausa_retirada := 0.0
 var tiempo_retroceso := 0.0
 const DURACION_RETROCESO := 0.30
 @export_range(1, 100) var dano_embestida := 1
@@ -55,13 +58,14 @@ func _physics_process(delta: float) -> void:
 		sprite.flip_h = sentido < 0
 		if estado == Estado.ACERCAMIENTO:
 			sprite.play("Correr" if velocity.x != 0 else "Idle_1")
-		elif estado == Estado.RECUPERACION and not retirada_pendiente and not sprite.is_playing():
+		elif estado == Estado.RECUPERACION and not sprite.is_playing():
 			sprite.play("Idle_1")
 		move_and_slide()
 		if estado == Estado.EMBESTIDA:
 			var separacion := jugador.global_position - global_position
 			if absf(separacion.x) <= 44 and absf(separacion.y) < 48 and separacion.x * sentido >= 0:
-				_fin_embestida()
+				_recuperar()
+				retirada_pendiente = separacion.length() <= radio_retroceso
 				impacto.emit(dano_embestida)
 		return
 	_explorar(diferencia)
@@ -90,7 +94,7 @@ func _explorar(diferencia: Vector2) -> void:
 		sentido *= -1
 	velocity = global_position.direction_to(destino) * velocidad_patrulla
 
-func recibir_dano(cantidad: int) -> void:
+func recibir_dano(cantidad: int, origen_x: float) -> void:
 	if not modo_combate or vida <= 0 or cantidad <= 0:
 		return
 	vida = maxi(0, vida - cantidad)
@@ -102,6 +106,8 @@ func recibir_dano(cantidad: int) -> void:
 		set_physics_process(false)
 		sprite.play("Derrota")
 		return
+	sentido = 1.0 if origen_x >= global_position.x else -1.0
+	empuje = -sentido * impulso_dano
 	sprite.play("Daño_bandido")
 	sprite.set_frame_and_progress(0, 0.0)
 	sprite.modulate = Color("ff625e")
@@ -119,6 +125,15 @@ func _combatir(diferencia: Vector2, delta: float) -> void:
 	restante -= delta
 	velocity.y += 980.0 * delta
 	velocity.x = 0
+	pausa_retirada -= delta
+	var libre := estado == Estado.ACERCAMIENTO or estado == Estado.RECUPERACION
+	var reaccion := sprite.animation in [&"Embestida", &"Daño_bandido"] and sprite.is_playing()
+	if libre and not reaccion and empuje == 0 and pausa_retirada <= 0 and is_on_floor():
+		if (retirada_pendiente or diferencia.length() <= radio_retroceso) and distancia_retroceso > 0:
+			retirada_pendiente = false
+			estado = Estado.RETIRADA
+			tiempo_retroceso = DURACION_RETROCESO
+			sprite.play("Retroceso")
 	# Mantener el rumbo durante la preparación y la carga para permitir esquivarla.
 	match estado:
 		Estado.ACERCAMIENTO:
@@ -142,19 +157,22 @@ func _combatir(diferencia: Vector2, delta: float) -> void:
 		Estado.EMBESTIDA:
 			velocity.x = sentido * velocidad_embestida
 			if restante <= 0 or is_on_wall():
-				_fin_embestida()
+				_recuperar()
 		Estado.RECUPERACION:
-			# Terminar el golpe incluso si Mary estaba a quemarropa.
-			if retirada_pendiente and not sprite.is_playing():
-				retirada_pendiente = false
-				tiempo_retroceso = DURACION_RETROCESO
-				sprite.play("Retroceso")
-			if tiempo_retroceso > 0:
-				var paso := minf(delta, tiempo_retroceso)
-				velocity.x = -sentido * distancia_retroceso / DURACION_RETROCESO * paso / delta
-				tiempo_retroceso -= paso
+			empuje = move_toward(empuje, 0.0, 1400.0 * delta)
+			velocity.x = empuje
 			if restante <= 0:
+				empuje = 0.0
 				estado = Estado.ACERCAMIENTO
+		Estado.RETIRADA:
+			sentido = 1.0 if diferencia.x >= 0 else -1.0
+			var paso := minf(delta, tiempo_retroceso)
+			velocity.x = -sentido * distancia_retroceso / DURACION_RETROCESO * paso / delta
+			tiempo_retroceso -= paso
+			if tiempo_retroceso <= 0:
+				# Darle tiempo para atacar si queda acorralado.
+				pausa_retirada = 0.45
+				estado = Estado.RECUPERACION
 	# No perseguir a Mary fuera del suelo transitable.
 	if velocity.x != 0 and is_on_floor():
 		var pies := global_position + Vector2(signf(velocity.x) * 24, 25)
@@ -162,13 +180,9 @@ func _combatir(diferencia: Vector2, delta: float) -> void:
 		if get_world_2d().direct_space_state.intersect_ray(rayo).is_empty():
 			velocity.x = 0
 
-func _fin_embestida() -> void:
-	_recuperar()
-	var separacion := jugador.global_position - global_position
-	retirada_pendiente = separacion.length() <= radio_retroceso and separacion.x * sentido >= 0
-
 func _recuperar() -> void:
 	retirada_pendiente = false
+	empuje = 0.0
 	tiempo_retroceso = 0.0
 	velocity.x = 0
 	estado = Estado.RECUPERACION

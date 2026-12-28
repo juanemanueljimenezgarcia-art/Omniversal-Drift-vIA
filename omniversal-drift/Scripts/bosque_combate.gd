@@ -22,7 +22,7 @@ func _physics_process(_delta: float) -> void:
 	if distancia.x * frente <= 0 or absf(distancia.x) > mary.alcance or absf(distancia.y) > 34:
 		return
 	impacto_pendiente = false
-	bandido.recibir_dano(mary.dano)
+	bandido.recibir_dano(mary.dano, mary.global_position.x)
 	if bandido.vida == 0:
 		_finalizar(true)
 

@@ -100,8 +100,8 @@ func _initialize() -> void:
 	mary.position.x = origen + 54
 	mary.sprite.flip_h = false
 	await atacar()
-	if bandido.vida != 3:
-		fallar("Ataque de espaldas")
+	if bandido.vida != 3 or bandido.position.x >= origen - 40:
+		fallar("Ataque de espaldas o retirada por proximidad")
 		return
 	mary.sprite.flip_h = true
 	Input.action_press("defender")
@@ -111,23 +111,17 @@ func _initialize() -> void:
 	Input.action_release("defender")
 	await physics_frame
 	mary.sprite.flip_h = true
-	# Seguir al bandido tras la retirada para contraatacar.
-	for paso in 40:
-		await physics_frame
-	Input.action_press("ui_left")
-	for paso in 45:
-		await physics_frame
-		if mary.position.x - bandido.position.x < 49:
-			break
-	Input.action_release("ui_left")
 	var reacciones: Array[StringName] = []
 	bandido.sprite.animation_changed.connect(func(): reacciones.append(bandido.sprite.animation))
 	for vida in [2, 1]:
+		await preparar_golpe(mary, bandido)
+		var previo: float = bandido.position.x
 		reacciones.clear()
 		await atacar()
-		if bandido.vida != vida or &"Daño_bandido" not in reacciones:
+		if bandido.position.x >= previo or bandido.vida != vida or &"Daño_bandido" not in reacciones:
 			fallar("Daño por ataque")
 			return
+	await preparar_golpe(mary, bandido)
 	await atacar()
 	if not current_scene.terminado or bandido.vida != 0 or not bandido.visible or bandido.sprite.animation != &"Derrota":
 		fallar("Victoria")
@@ -151,9 +145,9 @@ func _initialize() -> void:
 	await scene_changed
 	var arena := current_scene
 	mary = get_first_node_in_group("jugador")
-	mary.position.x = arena.get_node("bandido").position.x + 54
-	mary.sprite.flip_h = true
+	bandido = arena.get_node("bandido")
 	for paso in 3:
+		await preparar_golpe(mary, bandido)
 		await atacar()
 	for paso in 100:
 		await physics_frame
@@ -162,6 +156,16 @@ func _initialize() -> void:
 		return
 	print("Daño, victoria, retorno, persistencia y práctica correctos")
 	quit()
+
+# Colocar a Mary a alcance cuando el bandido ya comprometió su ataque.
+func preparar_golpe(mary: Node, bandido: Node) -> void:
+	for paso in 260:
+		await physics_frame
+		if bandido.estado == bandido.Estado.PREPARACION:
+			mary.position.x = bandido.position.x + 54
+			mary.sprite.flip_h = true
+			return
+	fallar("El bandido no volvió a atacar")
 
 func atacar() -> void:
 	Input.action_press("atacar")
