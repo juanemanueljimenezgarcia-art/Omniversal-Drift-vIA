@@ -613,14 +613,11 @@ sprite_frames = SubResource("SpriteFrames_s7wsd")
 animation = &"Idle_2"
 
 [node name="CollisionMary" type="CollisionShape2D" parent="." unique_id=284175238]
-visible = false
 position = Vector2(1.5, 31)
 shape = SubResource("RectangleShape2D_p32xb")
 
 [node name="Area2DMary" type="Area2D" parent="." unique_id=528258498]
-visible = false
 
 [node name="CollisionMary2" type="CollisionShape2D" parent="Area2DMary" unique_id=959804666]
-visible = false
 position = Vector2(-1.5, 31)
 shape = SubResource("RectangleShape2D_hepi4")

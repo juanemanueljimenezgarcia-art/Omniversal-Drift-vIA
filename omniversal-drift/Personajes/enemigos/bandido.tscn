@@ -371,27 +371,24 @@ animations = [{
 size = Vector2(35.75, 10.5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sienw"]
-size = Vector2(35.5, 10.5)
+size = Vector2(36.75, 10.125)
 
 [node name="bandido" type="CharacterBody2D" unique_id=616910041]
 script = ExtResource("ia")
 
 [node name="Animacionbandido" type="AnimatedSprite2D" parent="." unique_id=179760607]
-position = Vector2(1, 0)
-scale = Vector2(0.22802195, 0.23563969)
+position = Vector2(1.0000005, 1)
+scale = Vector2(0.19093406, 0.23563969)
 sprite_frames = SubResource("SpriteFrames_s7wsd")
 animation = &"Caminar_lados"
 frame_progress = 0.7492965
 
 [node name="CollisionBandido" type="CollisionShape2D" parent="." unique_id=1066162816]
-visible = false
-position = Vector2(0, 28)
+position = Vector2(-1, 33)
 shape = SubResource("RectangleShape2D_teo61")
 
 [node name="Area2Dbandido" type="Area2D" parent="." unique_id=1535637314]
-visible = false
 
 [node name="CollisionBandido2" type="CollisionShape2D" parent="Area2Dbandido" unique_id=750059548]
-visible = false
-position = Vector2(0.25, 27.75)
+position = Vector2(1, 33)
 shape = SubResource("RectangleShape2D_sienw")
