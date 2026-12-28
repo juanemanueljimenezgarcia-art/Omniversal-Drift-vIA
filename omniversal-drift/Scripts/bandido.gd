@@ -2,7 +2,13 @@ extends CharacterBody2D
 
 signal impacto(cantidad: int)
 
-enum Estado { PATRULLA, PERSECUCION, ACERCAMIENTO, PREPARACION, EMBESTIDA, RECUPERACION, RETIRADA }
+enum Estado { PATRULLA, PERSECUCION, ACERCAMIENTO, PREPARACION, EMBESTIDA, RECUPERACION, RETIRADA, PREPARAR_SALTO, SALTO, ATERRIZAJE }
+
+@export var recarga_salto := 3.0
+var espera_salto := 0.0
+const IMPULSO_SALTO := 440.0
+const DISTANCIA_SALTO := 175.0
+const GRAVEDAD := 980.0
 
 @export var alcance := 118.0
 @export var velocidad_embestida := 420.0
@@ -54,6 +60,12 @@ func _physics_process(delta: float) -> void:
 			return
 	var diferencia := jugador.global_position - global_position
 	if modo_combate:
+		if vida == 0:
+			velocity.y += GRAVEDAD * delta
+			move_and_slide()
+			if is_on_floor():
+				set_physics_process(false)
+			return
 		_combatir(diferencia, delta)
 		sprite.flip_h = sentido < 0
 		if estado == Estado.ACERCAMIENTO:
@@ -103,7 +115,8 @@ func recibir_dano(cantidad: int, origen_x: float) -> void:
 	restante = maxf(pausa, 0.35)
 	sprite.self_modulate = Color.WHITE
 	if vida == 0:
-		set_physics_process(false)
+		if is_on_floor():
+			set_physics_process(false)
 		sprite.play("Derrota")
 		return
 	sentido = 1.0 if origen_x >= global_position.x else -1.0
@@ -123,7 +136,8 @@ func _animar() -> void:
 
 func _combatir(diferencia: Vector2, delta: float) -> void:
 	restante -= delta
-	velocity.y += 980.0 * delta
+	velocity.y += GRAVEDAD * delta
+	espera_salto -= delta
 	velocity.x = 0
 	pausa_retirada -= delta
 	var libre := estado == Estado.ACERCAMIENTO or estado == Estado.RECUPERACION
@@ -134,6 +148,13 @@ func _combatir(diferencia: Vector2, delta: float) -> void:
 			estado = Estado.RETIRADA
 			tiempo_retroceso = DURACION_RETROCESO
 			sprite.play("Retroceso")
+	if estado == Estado.RETIRADA and espera_salto <= 0 and diferencia.length() <= radio_retroceso:
+		sentido = 1.0 if diferencia.x >= 0 else -1.0
+		if is_on_floor() and _arrinconado():
+			estado = Estado.PREPARAR_SALTO
+			restante = 0.18
+			sprite.animation = &"Salto"
+			sprite.stop()
 	# Mantener el rumbo durante la preparación y la carga para permitir esquivarla.
 	match estado:
 		Estado.ACERCAMIENTO:
@@ -161,8 +182,33 @@ func _combatir(diferencia: Vector2, delta: float) -> void:
 		Estado.RECUPERACION:
 			empuje = move_toward(empuje, 0.0, 1400.0 * delta)
 			velocity.x = empuje
-			if restante <= 0:
+			if restante <= 0 and is_on_floor():
 				empuje = 0.0
+				estado = Estado.ACERCAMIENTO
+		Estado.PREPARAR_SALTO:
+			if restante <= 0:
+				estado = Estado.SALTO
+				espera_salto = recarga_salto
+				velocity.y = -IMPULSO_SALTO
+				sprite.frame = 1
+		Estado.SALTO:
+			if is_on_floor() and velocity.y >= 0:
+				estado = Estado.ATERRIZAJE
+				restante = 0.30
+				sentido = 1.0 if diferencia.x >= 0 else -1.0
+				sprite.frame = 0
+			else:
+				velocity.x = sentido * DISTANCIA_SALTO * GRAVEDAD / (2.0 * IMPULSO_SALTO)
+				if velocity.y < -260:
+					sprite.frame = 1
+				elif velocity.y < -90:
+					sprite.frame = 2
+				elif velocity.y < 90:
+					sprite.frame = 3
+				else:
+					sprite.frame = 4
+		Estado.ATERRIZAJE:
+			if restante <= 0:
 				estado = Estado.ACERCAMIENTO
 		Estado.RETIRADA:
 			sentido = 1.0 if diferencia.x >= 0 else -1.0
@@ -175,10 +221,19 @@ func _combatir(diferencia: Vector2, delta: float) -> void:
 				estado = Estado.RECUPERACION
 	# No perseguir a Mary fuera del suelo transitable.
 	if velocity.x != 0 and is_on_floor():
-		var pies := global_position + Vector2(signf(velocity.x) * 24, 25)
-		var rayo := PhysicsRayQueryParameters2D.create(pies, pies + Vector2.DOWN * 24, collision_mask, [get_rid(), jugador.get_rid()])
-		if get_world_2d().direct_space_state.intersect_ray(rayo).is_empty():
+		if not _hay_suelo(signf(velocity.x) * 24):
 			velocity.x = 0
+
+func _hay_suelo(desplazamiento: float) -> bool:
+	var pies := global_position + Vector2(desplazamiento, 25)
+	var rayo := PhysicsRayQueryParameters2D.create(pies, pies + Vector2.DOWN * 24, collision_mask, [get_rid(), jugador.get_rid()])
+	return not get_world_2d().direct_space_state.intersect_ray(rayo).is_empty()
+
+func _arrinconado() -> bool:
+	var atras := Vector2(-sentido * 32, 0)
+	if not test_move(global_transform, atras) and _hay_suelo(atras.x):
+		return false
+	return _hay_suelo(sentido * DISTANCIA_SALTO) and not test_move(global_transform, Vector2.UP * 100)
 
 func _recuperar() -> void:
 	retirada_pendiente = false
