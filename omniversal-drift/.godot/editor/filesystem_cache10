@@ -1,5 +1,5 @@
 78098b89c88a74ebe8c20117b8754620
-::res://::1798492187
+::res://::1798492947
 icon.svg::CompressedTexture2D::7372549214500600373::1797449634::1797449700::1::::<><><>0<>0<>90187af68131f82dd477226b538b1a02<>res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex::
 orfanato-Capa2.png::CompressedTexture2D::8462877007264423051::1797449634::1797449701::1::::<><><>0<>0<>7f73b377d5ede51cb1b1e7f3861caab7<>res://.godot/imported/orfanato-Capa2.png-c91dd80804f2cd2c5adcab074205d6c1.ctex::
 sprite-IanNeo.png::CompressedTexture2D::4400432857417381258::1797449634::1797449701::1::::<><><>0<>0<>1b480e150bad08a87b0bb4ce4813383c<>res://.godot/imported/sprite-IanNeo.png-7367120adfc35f726dfb9e596de0424c.ctex::
@@ -22,26 +22,26 @@ inicio_pueblo.tscn::PackedScene::6397079292065047842::1797449634::0::1::::<><><>
 orfanato.tscn::PackedScene::3665870388630453597::1797898341::0::1::::<><><>0<>0<><>::uid://c3bxa4a37jtie::::res://sprites/Suelo-Orfanato.png<>uid://cqxcqvm3ion6h::::res://Personajes/Mary.tscn<>uid://dl168hmo2pg8n::::res://sprites/orfanato-Capa2.png<>uid://cfdln4yjh0scf::::res://sprites/Traspasables-supongo.png<>uid://d1woxp0cvqe16::::res://Scripts/Transicion.gd
 pueblo_inicio.tscn::PackedScene::6442001940760494207::1797449634::0::1::::<><><>0<>0<><>::uid://c3bxa4a37jtie::::res://sprites/Suelo-Orfanato.png<>uid://ciblecllyaevr::::res://sprites/Gemini_Generated_Image_haj00khaj00khaj0-Photoroom.png<>uid://cqxcqvm3ion6h::::res://Personajes/Mary.tscn
 pueblo_interior.tscn::PackedScene::3979753697416916722::1797449634::0::1::::<><><>0<>0<><>::uid://c3bxa4a37jtie::::res://sprites/Suelo-Orfanato.png<>uid://ciblecllyaevr::::res://sprites/Gemini_Generated_Image_haj00khaj00khaj0-Photoroom.png<>uid://cqxcqvm3ion6h::::res://Personajes/Mary.tscn
-::res://Escenas/Esenario_combate/::1797979330
-Bosque.tscn::PackedScene::7860105443676035280::1797979330::0::1::::<><><>0<>0<><>::uid://cjnxivyt5g5ok::::res://sprites/Escenario-Bosquev2.png<>uid://cqxcqvm3ion6h::::res://Personajes/Mary.tscn<>uid://cw7ymtqlehh2b::::res://Personajes/enemigos/bandido.tscn<>uid://cy4gp4liyuabx::::res://Scripts/bosque_combate.gd
+::res://Escenas/Esenario_combate/::1798492559
+Bosque.tscn::PackedScene::7860105443676035280::1798492559::0::1::::<><><>0<>0<><>::uid://cjnxivyt5g5ok::::res://sprites/Escenario-Bosquev2.png<>uid://cqxcqvm3ion6h::::res://Personajes/Mary.tscn<>uid://cw7ymtqlehh2b::::res://Personajes/enemigos/bandido.tscn<>uid://cy4gp4liyuabx::::res://Scripts/bosque_combate.gd
 ::res://Escenas/Niveles/::1797449634
 nivel_1.tscn::PackedScene::3835928844445400778::1797449634::0::1::::<><><>0<>0<><>::uid://snvf4ce0ldq6::::res://sprites/concept ar.png<>uid://cqxcqvm3ion6h::::res://Personajes/Mary.tscn<>uid://co5bk8im14bry::::res://sprites/suelo.jpg<>uid://dyymdt4mx7qt1::::res://sprites/Traspasables3.png<>uid://dhrit2kvsntpf::::res://sprites/Estatua2.png<>uid://kfgsrocfafbx::::res://Objetos/llama.tscn
 ::res://Objetos/::1797449634
 llama.tscn::PackedScene::712607686019282269::1797449634::0::1::::<><><>0<>0<><>::uid://dm3ee3lmq354n::::res://sprites/Fire 32x.png
-::res://Personajes/::1797978974
+::res://Personajes/::1798492297
 Camino_EnYabajo.jpg::CompressedTexture2D::6173414133220522091::1797449634::1797449701::1::::<><><>0<>0<>8d84e93f8c58155cbad5b26519a2836e<>res://.godot/imported/Camino_EnYabajo.jpg-b3140bcc05e92b964a074f214af2d643.ctex::
 ian.tscn::PackedScene::3101656023888053554::1797449634::0::1::::<><><>0<>0<><>::uid://dst3vk7bcgg8s::::res://sprites/sprite-Ian2.png<>uid://drmjiohdwe41m::::res://Scripts/ian.gd<>uid://c5mopp2qdduif::::res://sprites/sprite-Ian Alterno.png
-Mary.tscn::PackedScene::5943494683437561289::1797978974::0::1::::<><><>0<>0<><>::uid://ds46a0xxjfd2a::::res://Scripts/mary.gd<>uid://fmpmckb06nay::::res://sprites/Mary-Sprite1.png<>uid://hrvgqfnb4bm6::::res://sprites/ataque-daga-Mary.png<>uid://dcsaqya046335::::res://sprites/Mary_Muerte.png<>uid://cwc61v3rkk6wv::::res://sprites/Mary-salto-escudo-ataqueV2.png<>uid://c4unku6p5m6sp::::res://sprites/Mary-idle.png<>uid://bsv4yj25rv33u::::res://sprites/Mary_Victoria.png
+Mary.tscn::PackedScene::5943494683437561289::1798492297::0::1::::<><><>0<>0<><>::uid://ds46a0xxjfd2a::::res://Scripts/mary.gd<>uid://fmpmckb06nay::::res://sprites/Mary-Sprite1.png<>uid://hrvgqfnb4bm6::::res://sprites/ataque-daga-Mary.png<>uid://dcsaqya046335::::res://sprites/Mary_Muerte.png<>uid://cwc61v3rkk6wv::::res://sprites/Mary-salto-escudo-ataqueV2.png<>uid://c4unku6p5m6sp::::res://sprites/Mary-idle.png<>uid://bsv4yj25rv33u::::res://sprites/Mary_Victoria.png
 Mary_humana.tscn::PackedScene::5326792371936265815::1797449634::0::1::::<><><>0<>0<><>::uid://sgbvdvs4pvu1::::res://Scripts/mary_humana.gd
-::res://Personajes/enemigos/::1798491031
-bandido.tscn::PackedScene::6384535676072023819::1798491031::0::1::::<><><>0<>0<><>::uid://dct1qn1bm5bcc::::res://sprites/bandido-encapuchado.png<>uid://bwbyeh8yvsw4j::::res://sprites/Bandido_derrota.png<>uid://be45ewrb5bd1j::::res://sprites/Bandido en acción.png<>uid://hb6oojwokaa::::res://sprites/Bandido_embestida.png<>uid://bdmxrb83i35ad::::res://Scripts/bandido.gd
-::res://Pruebas/::1798491031
+::res://Personajes/enemigos/::1798492799
+bandido.tscn::PackedScene::6384535676072023819::1798492799::0::1::::<><><>0<>0<><>::uid://dct1qn1bm5bcc::::res://sprites/bandido-encapuchado.png<>uid://bwbyeh8yvsw4j::::res://sprites/Bandido_derrota.png<>uid://be45ewrb5bd1j::::res://sprites/Bandido en acción.png<>uid://hb6oojwokaa::::res://sprites/Bandido_embestida.png<>uid://bdmxrb83i35ad::::res://Scripts/bandido.gd
+::res://Pruebas/::1798492808
 animaciones_mary.gd::GDScript::5381283426863269934::1797978974::0::1::::<>SceneTree<><>0<>0<><>::
-combate.gd::GDScript::3672034322681626648::1798491031::0::1::::<>SceneTree<><>0<>0<><>::
+combate.gd::GDScript::3672034322681626648::1798492808::0::1::::<>SceneTree<><>0<>0<><>::
 transiciones.gd::GDScript::3661890079163295151::1797449634::0::1::::<>SceneTree<><>0<>0<><>::
-::res://Scripts/::1798491031
-bandido.gd::GDScript::2623186701771841051::1798491031::0::1::::<>CharacterBody2D<><>0<>0<><>::
-bosque_combate.gd::GDScript::6517633198998229401::1798491031::0::1::::<>Node2D<><>0<>0<><>::
+::res://Scripts/::1798492808
+bandido.gd::GDScript::2623186701771841051::1798492808::0::1::::<>CharacterBody2D<><>0<>0<><>::
+bosque_combate.gd::GDScript::6517633198998229401::1798492808::0::1::::<>Node2D<><>0<>0<><>::
 Escenario.gd::GDScript::130552413362788289::1797898312::0::1::::<>Node2D<><>0<>0<><>::
 Global.gd::GDScript::602774628113070082::1797899347::0::1::::<>Node<><>0<>0<><>::
 ian.gd::GDScript::8377806411567138580::1797449634::0::1::::<>CharacterBody2D<><>0<>0<><>::
@@ -113,8 +113,8 @@ Traspasables2.png::CompressedTexture2D::8259772377017004686::1789678072::1789678
 Traspasables3.png::CompressedTexture2D::8894074369104645776::1789771691::1789771692::1::::<><><>0<>0<>68caad92c2b51cf8cd2099e784c3ed73<>res://.godot/imported/Traspasables3.png-0003069cfac847a30043ea2b05dffb2a.ctex::
 Traspasables-supongo.png::CompressedTexture2D::5130671381751474921::1790291749::1790291750::1::::<><><>0<>0<>6b0ce4fbf5f69833d362604922a38edf<>res://.godot/imported/Traspasables-supongo.png-5196bf3a3b5214ef80e2653f5a88dbe8.ctex::
 Traspasables.png::CompressedTexture2D::8891055427450504902::1789678264::1789678264::1::::<><><>0<>0<>5648e09a6efd3de5abac8c11e25d393c<>res://.godot/imported/Traspasables.png-c88ece18d329717adc9bd6a571383d26.ctex::
-::res://tilesets/::1798491058
-BosqueC1.tres::TileSet::5224879413441027590::1798491058::0::1::::<><><>0<>0<><>::uid://hivaj4cgm6rl::::res://sprites/Camino_EnYabajo.jpg
-BosqueTileset.tres::TileSet::7553297393637118727::1798491058::0::1::::<><><>0<>0<><>::uid://c4bujv4ufutv8::::res://sprites/Objetos-Bosque.png
-BosqueTilesetC2.tres::TileSet::3206254942617075362::1798491058::0::1::::<><><>0<>0<><>::uid://c4bujv4ufutv8::::res://sprites/Objetos-Bosque.png<>uid://fvsryeymjrs3::::res://sprites/Nave_espacial2.png
+::res://tilesets/::1798492544
+BosqueC1.tres::TileSet::5224879413441027590::1798492543::0::1::::<><><>0<>0<><>::uid://hivaj4cgm6rl::::res://sprites/Camino_EnYabajo.jpg
+BosqueTileset.tres::TileSet::7553297393637118727::1798492544::0::1::::<><><>0<>0<><>::uid://c4bujv4ufutv8::::res://sprites/Objetos-Bosque.png
+BosqueTilesetC2.tres::TileSet::3206254942617075362::1798492544::0::1::::<><><>0<>0<><>::uid://c4bujv4ufutv8::::res://sprites/Objetos-Bosque.png<>uid://fvsryeymjrs3::::res://sprites/Nave_espacial2.png
 CaminoBosque_set.tres::TileSet::5630747710899836332::1797449635::0::1::::<><><>0<>0<><>::uid://dx0bohb6t07ps::::res://sprites/Camino_Abajo.jpg

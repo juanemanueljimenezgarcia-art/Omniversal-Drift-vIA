@@ -7,7 +7,7 @@ enum Estado { PATRULLA, PERSECUCION, ACERCAMIENTO, PREPARACION, EMBESTIDA, RECUP
 @export var alcance := 118.0
 @export var velocidad_embestida := 420.0
 @export var radio_retroceso := 85.0
-@export var distancia_retroceso := 48.0
+@export var distancia_retroceso := 150.0
 var retirada_pendiente := false
 var tiempo_retroceso := 0.0
 const DURACION_RETROCESO := 0.30
