@@ -33,7 +33,7 @@ func _ready() -> void:
 		restante = 1.4
 		# Resolver la defensa de Mary antes de comprobar el impacto.
 		process_physics_priority = 1
-		sprite.play("Idle")
+		sprite.play("Idle_1")
 	else:
 		motion_mode = MOTION_MODE_FLOATING
 		if Global.derrotados.has(identificador):
@@ -48,8 +48,10 @@ func _physics_process(delta: float) -> void:
 	if modo_combate:
 		_combatir(diferencia, delta)
 		sprite.flip_h = sentido < 0
-		sprite.speed_scale = 2.0 if estado == Estado.EMBESTIDA else 1.0
-		sprite.play("Caminar_lados" if velocity.x != 0 else "Idle")
+		if estado == Estado.ACERCAMIENTO:
+			sprite.play("Correr" if velocity.x != 0 else "Idle_1")
+		elif estado == Estado.RECUPERACION and not sprite.is_playing():
+			sprite.play("Idle_1")
 		move_and_slide()
 		if estado == Estado.EMBESTIDA:
 			var separacion := jugador.global_position - global_position
@@ -87,6 +89,16 @@ func recibir_dano(cantidad: int) -> void:
 	if not modo_combate or vida <= 0 or cantidad <= 0:
 		return
 	vida = maxi(0, vida - cantidad)
+	var pausa := restante if estado == Estado.RECUPERACION else 0.0
+	_recuperar()
+	restante = maxf(pausa, 0.35)
+	sprite.self_modulate = Color.WHITE
+	if vida == 0:
+		set_physics_process(false)
+		sprite.play("Derrota")
+		return
+	sprite.play("Daño_bandido")
+	sprite.set_frame_and_progress(0, 0.0)
 	sprite.modulate = Color("ff625e")
 	create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.18)
 
@@ -111,6 +123,8 @@ func _combatir(diferencia: Vector2, delta: float) -> void:
 			if absf(diferencia.x) <= alcance and absf(diferencia.y) < 40 and is_on_floor():
 				estado = Estado.PREPARACION
 				restante = 0.62
+				sprite.animation = &"Embestida"
+				sprite.stop()
 				sprite.self_modulate = Color("ffad60")
 			elif absf(diferencia.x) > 48:
 				velocity.x = sentido * 115
@@ -119,6 +133,7 @@ func _combatir(diferencia: Vector2, delta: float) -> void:
 				sprite.self_modulate = Color.WHITE
 				estado = Estado.EMBESTIDA
 				restante = 0.34
+				sprite.play("Embestida")
 		Estado.EMBESTIDA:
 			velocity.x = sentido * velocidad_embestida
 			if restante <= 0 or is_on_wall():

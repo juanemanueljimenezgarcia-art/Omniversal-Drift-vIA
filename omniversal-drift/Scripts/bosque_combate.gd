@@ -34,17 +34,18 @@ func _impacto(cantidad: int) -> void:
 		return
 	mary.recibir_embestida(cantidad, bandido.global_position.x)
 	_actualizar_vida()
+	if mary.defendiendo:
+		bandido.sprite.play("Retroceso")
 	if mary.vida == 0:
 		_finalizar(false)
 
 func _finalizar(victoria: bool) -> void:
 	terminado = true
 	if victoria:
-		bandido.hide()
 		mary.victoria = true
 	else:
 		$Interfaz/Victoria.text = "Derrota"
-	bandido.process_mode = Node.PROCESS_MODE_DISABLED
+		bandido.process_mode = Node.PROCESS_MODE_DISABLED
 	$Interfaz/Victoria.show()
 	var practica := Global.enemigo_actual.is_empty()
 	if not practica:

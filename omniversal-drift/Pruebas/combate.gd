@@ -42,7 +42,7 @@ func _initialize() -> void:
 	Input.action_press("defender")
 	var bloqueo := await esperar_carga(bandido)
 	Input.action_release("defender")
-	if not bloqueo or mary.vida != 4 or not mary.defendiendo:
+	if bandido.sprite.animation != &"Retroceso" or not bloqueo or mary.vida != 4 or not mary.defendiendo:
 		fallar("Bloqueo")
 		return
 	if not await esperar_carga(bandido, true) or mary.vida != 4 or mary.position.x >= bandido.position.x:
@@ -102,13 +102,16 @@ func _initialize() -> void:
 	Input.action_release("defender")
 	await physics_frame
 	mary.sprite.flip_h = true
+	var reacciones: Array[StringName] = []
+	bandido.sprite.animation_changed.connect(func(): reacciones.append(bandido.sprite.animation))
 	for vida in [2, 1]:
+		reacciones.clear()
 		await atacar()
-		if bandido.vida != vida:
+		if bandido.vida != vida or &"Daño_bandido" not in reacciones:
 			fallar("Daño por ataque")
 			return
 	await atacar()
-	if not current_scene.terminado or bandido.vida != 0:
+	if not current_scene.terminado or bandido.vida != 0 or not bandido.visible or bandido.sprite.animation != &"Derrota":
 		fallar("Victoria")
 		return
 	if not await llegar(MAPA):
@@ -130,8 +133,8 @@ func _initialize() -> void:
 	await scene_changed
 	var arena := current_scene
 	mary = get_first_node_in_group("jugador")
-	mary.position.x = -347
-	mary.sprite.flip_h = false
+	mary.position.x = arena.get_node("bandido").position.x + 54
+	mary.sprite.flip_h = true
 	for paso in 3:
 		await atacar()
 	for paso in 100:
