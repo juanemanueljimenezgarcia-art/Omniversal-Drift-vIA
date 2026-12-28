@@ -610,7 +610,7 @@ script = ExtResource("1_gdpn1")
 [node name="AnimacionesMary" type="AnimatedSprite2D" parent="." unique_id=1040283447]
 scale = Vector2(0.2130337, 0.22248009)
 sprite_frames = SubResource("SpriteFrames_s7wsd")
-animation = &"Idle_2"
+animation = &"Provocacion"
 
 [node name="CollisionMary" type="CollisionShape2D" parent="." unique_id=284175238]
 position = Vector2(1.5, 31)

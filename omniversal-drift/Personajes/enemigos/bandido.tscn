@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://bwbyeh8yvsw4j" path="res://sprites/Bandido_derrota.png" id="3_ku062"]
 [ext_resource type="Texture2D" uid="uid://be45ewrb5bd1j" path="res://sprites/Bandido en acción.png" id="3_syqdq"]
 [ext_resource type="Texture2D" uid="uid://hb6oojwokaa" path="res://sprites/Bandido_embestida.png" id="5_s4vqn"]
+[ext_resource type="Texture2D" uid="uid://cgpdthllqm5et" path="res://sprites/Bandido Salto y Daga.png" id="6_s4vqn"]
 [ext_resource type="Script" uid="uid://bdmxrb83i35ad" path="res://Scripts/bandido.gd" id="ia"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_sienw"]
@@ -181,6 +182,26 @@ region = Rect2(831, 720, 277, 360)
 [sub_resource type="AtlasTexture" id="AtlasTexture_w2bxb"]
 atlas = ExtResource("3_syqdq")
 region = Rect2(1152, 720, 288, 360)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8kohv"]
+atlas = ExtResource("6_s4vqn")
+region = Rect2(0, 0, 287, 361)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n0e58"]
+atlas = ExtResource("6_s4vqn")
+region = Rect2(287, 0, 287, 361)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_beg8v"]
+atlas = ExtResource("6_s4vqn")
+region = Rect2(574, 0, 287, 361)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7hi16"]
+atlas = ExtResource("6_s4vqn")
+region = Rect2(861, 0, 287, 361)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1v74e"]
+atlas = ExtResource("6_s4vqn")
+region = Rect2(1148, 0, 287, 361)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_s7wsd"]
 animations = [{
@@ -365,6 +386,26 @@ animations = [{
 "loop": 0,
 "name": &"Retroceso",
 "speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8kohv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n0e58")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_beg8v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7hi16")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1v74e")
+}],
+"loop": 1,
+"name": &"Salto",
+"speed": 5.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_teo61"]
@@ -375,13 +416,13 @@ size = Vector2(36.75, 10.125)
 
 [node name="bandido" type="CharacterBody2D" unique_id=616910041]
 script = ExtResource("ia")
-distancia_retroceso = 150.0
 
 [node name="Animacionbandido" type="AnimatedSprite2D" parent="." unique_id=179760607]
 position = Vector2(1.0000005, 1)
 scale = Vector2(0.19093406, 0.23563969)
 sprite_frames = SubResource("SpriteFrames_s7wsd")
-animation = &"Daño_bandido"
+animation = &"Idle_1"
+frame_progress = 0.45470518
 
 [node name="CollisionBandido" type="CollisionShape2D" parent="." unique_id=1066162816]
 position = Vector2(2, 35)
