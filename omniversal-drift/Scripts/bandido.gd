@@ -9,13 +9,21 @@ var daga_lanzada := false
 
 signal impacto(cantidad: int)
 
-enum Estado { PATRULLA, PERSECUCION, ACERCAMIENTO, PREPARACION, EMBESTIDA, RECUPERACION, RETIRADA, PREPARAR_SALTO, SALTO, ATERRIZAJE }
+enum Estado { PATRULLA, PERSECUCION, ACERCAMIENTO, PREPARACION, EMBESTIDA, RECUPERACION, RETIRADA, PREPARAR_SALTO, SALTO, ATERRIZAJE, AMAGO }
 
 @export var recarga_salto := 3.0
 var espera_salto := 0.0
 const IMPULSO_SALTO := 440.0
 const DISTANCIA_SALTO := 175.0
 const GRAVEDAD := 980.0
+
+# Una sola finta por intercambio. El siguiente ataque conserva su aviso.
+var ultimo_bloqueo := false
+var entradas_directas := 0
+var amago_usado := false
+var tiempo_ataque_mary := 0.0
+var ventana_respuesta := 0.0
+var paso_atras := false
 
 @export var alcance := 118.0
 @export var velocidad_embestida := 420.0
@@ -86,6 +94,7 @@ func _physics_process(delta: float) -> void:
 				_recuperar()
 				retirada_pendiente = separacion.length() <= radio_retroceso
 				impacto.emit(dano_embestida)
+				ultimo_bloqueo = jugador.defendiendo
 		return
 	_explorar(diferencia)
 	_animar()
@@ -117,6 +126,8 @@ func recibir_dano(cantidad: int, origen_x: float) -> void:
 	if not modo_combate or vida <= 0 or cantidad <= 0:
 		return
 	vida = maxi(0, vida - cantidad)
+	ventana_respuesta = 0.0
+	tiempo_ataque_mary = 0.0
 	var pausa := restante if estado == Estado.RECUPERACION else 0.0
 	_recuperar()
 	restante = maxf(pausa, 0.35)
@@ -141,12 +152,59 @@ func _animar() -> void:
 		sprite.flip_h = velocity.x < 0
 		sprite.play("Caminar_lados")
 
+func _observar_ataque(delta: float) -> void:
+	ventana_respuesta = maxf(0.0, ventana_respuesta - delta)
+	if jugador.atacando:
+		tiempo_ataque_mary += delta
+	elif tiempo_ataque_mary > 0:
+		# Mary terminó su ataque sin interrumpir al bandido.
+		if empuje == 0 and jugador.tiempo_dano <= 0:
+			ventana_respuesta = 0.42
+		tiempo_ataque_mary = 0.0
+
+func _buscar_apertura(diferencia: Vector2) -> void:
+	sentido = 1.0 if diferencia.x >= 0 else -1.0
+	if restante > 0 or not is_on_floor():
+		return
+	var distancia := absf(diferencia.x)
+	var se_aleja := jugador.velocity.x * sentido > 50
+	var presionar := ventana_respuesta > 0 or se_aleja
+	# No pasar por debajo de Mary mientras salta.
+	if absf(diferencia.y) >= 40 or not jugador.is_on_floor():
+		if distancia > alcance + 10:
+			velocity.x = sentido * 100
+		return
+	if se_aleja and distancia > radio_retroceso + 10:
+		velocity.x = sentido * 225
+		return
+	if distancia > alcance:
+		velocity.x = sentido * (175 if presionar or distancia > 195 else 115)
+		return
+	# Tras un bloqueo, atraer a Mary con un paso corto antes de volver a entrar.
+	if not amago_usado and not presionar and distancia > radio_retroceso:
+		if jugador.defendiendo or ultimo_bloqueo or tiempo_ataque_mary >= 0.15 or entradas_directas >= 2:
+			amago_usado = true
+			estado = Estado.AMAGO
+			restante = 0.34
+			paso_atras = not _arrinconado()
+			sprite.play("Retroceso" if paso_atras else "Idle_1")
+			return
+	estado = Estado.PREPARACION
+	restante = 0.55
+	entradas_directas = 0 if amago_usado else entradas_directas + 1
+	amago_usado = false
+	ultimo_bloqueo = false
+	sprite.animation = &"Embestida"
+	sprite.stop()
+	sprite.self_modulate = Color("ffad60")
+
 func _combatir(diferencia: Vector2, delta: float) -> void:
 	restante -= delta
 	velocity.y += GRAVEDAD * delta
 	espera_salto -= delta
 	velocity.x = 0
 	pausa_retirada -= delta
+	_observar_ataque(delta)
 	var libre := estado == Estado.ACERCAMIENTO or estado == Estado.RECUPERACION
 	var reaccion := sprite.animation in [&"Embestida", &"Daño_bandido"] and sprite.is_playing()
 	if libre and not reaccion and empuje == 0 and pausa_retirada <= 0 and is_on_floor():
@@ -165,17 +223,15 @@ func _combatir(diferencia: Vector2, delta: float) -> void:
 	# Mantener el rumbo durante la preparación y la carga para permitir esquivarla.
 	match estado:
 		Estado.ACERCAMIENTO:
-			sentido = 1.0 if diferencia.x >= 0 else -1.0
-			if restante > 0:
-				return
-			if absf(diferencia.x) <= alcance and absf(diferencia.y) < 40 and is_on_floor():
-				estado = Estado.PREPARACION
-				restante = 0.55
-				sprite.animation = &"Embestida"
-				sprite.stop()
-				sprite.self_modulate = Color("ffad60")
-			elif absf(diferencia.x) > 48:
-				velocity.x = sentido * 115
+			_buscar_apertura(diferencia)
+		Estado.AMAGO:
+			if restante <= 0 or ventana_respuesta > 0 or diferencia.x * sentido < 0:
+				estado = Estado.ACERCAMIENTO
+				restante = 0.0
+			elif paso_atras and restante > 0.14:
+				velocity.x = -sentido * 125
+			else:
+				sprite.play("Idle_1")
 		Estado.PREPARACION:
 			if restante <= 0:
 				sprite.self_modulate = Color.WHITE
