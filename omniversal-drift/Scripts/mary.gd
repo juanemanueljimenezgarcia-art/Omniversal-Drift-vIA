@@ -2,6 +2,8 @@
 extends CharacterBody2D
 
 signal ataque_iniciado
+@export_range(0.1, 10.0, 0.1) var recarga_magia := 2.5
+var espera_magia := 0.0
 signal magia_lanzada(direccion: float)
 
 @export_range(1, 100) var dano_magia := 1
@@ -41,6 +43,7 @@ func _ready() -> void:
 
 func _soltar_magia() -> void:
 	if atacando and sprite.animation == &"Magia" and sprite.frame == 3:
+		espera_magia = recarga_magia
 		magia_lanzada.emit(-1.0 if sprite.flip_h else 1.0)
 
 
@@ -104,6 +107,7 @@ func movimiento_exploracion() -> void:
 
 func movimiento_combate(delta: float) -> void:
 
+	espera_magia = maxf(0.0, espera_magia - delta)
 	motion_mode = MOTION_MODE_GROUNDED
 
 	if sprite.animation != &"Idle_1":
@@ -159,7 +163,7 @@ func movimiento_combate(delta: float) -> void:
 	if Input.is_action_just_pressed("saltar") and is_on_floor():
 		velocity.y = -fuerza_salto
 
-	if Input.is_action_just_pressed("magia"):
+	if espera_magia <= 0 and Input.is_action_just_pressed("magia"):
 		atacando = true
 		velocity.x = 0
 		sprite.play(&"Magia", 2.0)

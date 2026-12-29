@@ -9,7 +9,7 @@ var daga_lanzada := false
 
 signal impacto(cantidad: int)
 
-enum Estado { PATRULLA, PERSECUCION, ACERCAMIENTO, PREPARACION, EMBESTIDA, RECUPERACION, RETIRADA, PREPARAR_SALTO, SALTO, ATERRIZAJE, AMAGO, DAGA_SUELO, ESPERA }
+enum Estado { PATRULLA, PERSECUCION, ACERCAMIENTO, PREPARACION, EMBESTIDA, RECUPERACION, RETIRADA, PREPARAR_SALTO, SALTO, ATERRIZAJE, AMAGO, DAGA_SUELO, ESPERA, GUARDIA }
 
 @export var recarga_salto := 3.0
 var espera_salto := 0.0
@@ -30,6 +30,9 @@ var amago_usado := false
 var tiempo_ataque_mary := 0.0
 var ventana_respuesta := 0.0
 
+
+@export_range(0.0, 1.0, 0.05) var probabilidad_guardia := 0.60
+var espera_guardia := 0.0
 
 @export var alcance := 118.0
 @export var velocidad_embestida := 420.0
@@ -130,6 +133,11 @@ func _explorar(diferencia: Vector2) -> void:
 
 func recibir_dano(cantidad: int, origen_x: float) -> void:
 	if not modo_combate or vida <= 0 or cantidad <= 0:
+		return
+	if estado == Estado.GUARDIA and (origen_x - global_position.x) * sentido > 0:
+		sprite.modulate = Color(2.0, 2.4, 3.0)
+		create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.16)
+		restante = minf(restante, 0.12)
 		return
 	vida = maxi(0, vida - cantidad)
 	ventana_respuesta = 0.0
@@ -253,6 +261,7 @@ func _combatir(diferencia: Vector2, delta: float) -> void:
 	velocity.y += GRAVEDAD * delta
 	espera_salto -= delta
 	espera_daga -= delta
+	espera_guardia -= delta
 	decidir_en -= delta
 	velocity.x = 0
 	pausa_retirada -= delta
@@ -268,6 +277,12 @@ func _combatir(diferencia: Vector2, delta: float) -> void:
 			_preparar_salto()
 	# Mantener el rumbo durante la preparación y la carga para permitir esquivarla.
 	match estado:
+		Estado.GUARDIA:
+			if restante <= 0:
+				_recuperar()
+				restante = 0.30
+				pausa_retirada = restante
+				sprite.play("Idle_1")
 		Estado.ACERCAMIENTO:
 			_buscar_apertura(diferencia)
 		Estado.DAGA_SUELO:
@@ -379,3 +394,19 @@ func _soltar_daga(direccion: float) -> void:
 		espera_daga = 1.0
 		var mano := global_position + Vector2(direccion * 24, -4)
 		lanzar_daga.emit(mano, objetivo_daga)
+
+# Una sola decisión por amenaza. No puede cancelar ataques para defenderse.
+func intentar_guardia(origen_x: float) -> void:
+	if vida <= 0 or espera_guardia > 0 or not is_on_floor():
+		return
+	if estado not in [Estado.ACERCAMIENTO, Estado.ESPERA, Estado.AMAGO]:
+		return
+	if (origen_x - global_position.x) * sentido <= 0 or azar.randf() >= probabilidad_guardia:
+		return
+	estado = Estado.GUARDIA
+	restante = 0.48
+	espera_guardia = 1.6
+	velocity.x = 0
+	sprite.animation = &"Retroceso"
+	sprite.pause()
+	sprite.frame = 1

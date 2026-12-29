@@ -7,6 +7,7 @@ func _initialize() -> void:
 		var mary := current_scene.get_node("Mary")
 		var rival := current_scene.get_node("bandido")
 		rival.set_physics_process(false)
+		rival.probabilidad_guardia = 0.0
 		await pasos(8)
 		mary.sprite.flip_h = caso != "derecha" and caso != "pared"
 		if caso == "derecha":

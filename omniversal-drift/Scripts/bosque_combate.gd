@@ -27,7 +27,14 @@ func _ready() -> void:
 
 	_actualizar_vida()
 	mary.magia_lanzada.connect(_lanzar_magia)
-	mary.ataque_iniciado.connect(func(): impacto_pendiente = true)
+	mary.ataque_iniciado.connect(_aviso_ataque)
+
+func _aviso_ataque() -> void:
+	impacto_pendiente = true
+	var frente := -1 if mary.sprite.flip_h else 1
+	var distancia: float = (bandido.global_position.x - mary.global_position.x) * frente
+	if distancia > 0 and distancia <= mary.alcance:
+		bandido.intentar_guardia(mary.global_position.x)
 
 # Solo las instancias de esta arena usan la caja de combate.
 func _configurar_cuerpo(colision: CollisionShape2D) -> void:
@@ -67,6 +74,8 @@ func _resolver_cruce(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	if not terminado:
+		$Interfaz/Recarga.value = 1.0 - mary.espera_magia / mary.recarga_magia
+		$Interfaz/Magia.text = "Magia  [V]" if mary.espera_magia <= 0 else "Magia  %.1f s" % mary.espera_magia
 		_resolver_cruce(delta)
 		_avanzar_magia(delta)
 	if daga.visible:
@@ -112,7 +121,13 @@ func _mover_magia(bola: AnimatedSprite2D, paso: float) -> void:
 		bola.queue_free()
 		return
 	bola.set_meta("recorrido", bola.get_meta("recorrido", 0.0) + paso)
-	var fin := inicio + Vector2(-paso if bola.flip_h else paso, 0)
+	var direccion := -1.0 if bola.flip_h else 1.0
+	var distancia: Vector2 = bandido.global_position - inicio
+	var margen := distancia.x * direccion
+	if not bola.has_meta("advertido") and absf(distancia.y) < 30 and margen > 45 and margen <= mary.velocidad_magia * 0.38:
+		bola.set_meta("advertido", true)
+		bandido.intentar_guardia(inicio.x)
+	var fin := inicio + Vector2(direccion * paso, 0)
 	var rayo := PhysicsRayQueryParameters2D.create(inicio, fin, mary.collision_mask, [mary.get_rid()])
 	rayo.hit_from_inside = true
 	var golpe := get_world_2d().direct_space_state.intersect_ray(rayo)
