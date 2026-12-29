@@ -9,7 +9,7 @@ var daga_lanzada := false
 
 signal impacto(cantidad: int)
 
-enum Estado { PATRULLA, PERSECUCION, ACERCAMIENTO, PREPARACION, EMBESTIDA, RECUPERACION, RETIRADA, PREPARAR_SALTO, SALTO, ATERRIZAJE, AMAGO }
+enum Estado { PATRULLA, PERSECUCION, ACERCAMIENTO, PREPARACION, EMBESTIDA, RECUPERACION, RETIRADA, PREPARAR_SALTO, SALTO, ATERRIZAJE, AMAGO, DAGA_SUELO, ESPERA }
 
 @export var recarga_salto := 3.0
 var espera_salto := 0.0
@@ -19,11 +19,17 @@ const GRAVEDAD := 980.0
 
 # Una sola finta por intercambio. El siguiente ataque conserva su aviso.
 var ultimo_bloqueo := false
-var entradas_directas := 0
+@export_range(0, 100) var peso_daga := 38
+@export_range(0, 100) var peso_salto := 32
+var azar := RandomNumberGenerator.new()
+var decidir_en := 0.0
+var espera_daga := 0.0
+var ultimo_ataque := Estado.ACERCAMIENTO
+var daga_en_vuelo := false
 var amago_usado := false
 var tiempo_ataque_mary := 0.0
 var ventana_respuesta := 0.0
-var paso_atras := false
+
 
 @export var alcance := 118.0
 @export var velocidad_embestida := 420.0
@@ -82,7 +88,7 @@ func _physics_process(delta: float) -> void:
 				set_physics_process(false)
 			return
 		_combatir(diferencia, delta)
-		sprite.flip_h = (sentido > 0) if sprite.animation == &"Lanzar_daga" else (sentido < 0)
+		sprite.flip_h = (sentido > 0) if sprite.animation == &"Lanzar_daga" and estado == Estado.SALTO else (sentido < 0)
 		if estado == Estado.ACERCAMIENTO:
 			sprite.play("Correr" if velocity.x != 0 else "Idle_1")
 		elif estado == Estado.RECUPERACION and not sprite.is_playing():
@@ -167,31 +173,75 @@ func _buscar_apertura(diferencia: Vector2) -> void:
 	if restante > 0 or not is_on_floor():
 		return
 	var distancia := absf(diferencia.x)
-	var se_aleja := jugador.velocity.x * sentido > 50
-	var presionar := ventana_respuesta > 0 or se_aleja
-	# No pasar por debajo de Mary mientras salta.
-	if absf(diferencia.y) >= 40 or not jugador.is_on_floor():
-		if distancia > alcance + 10:
-			velocity.x = sentido * 100
-		return
-	if se_aleja and distancia > radio_retroceso + 10:
-		velocity.x = sentido * 225
-		return
-	if distancia > alcance:
-		velocity.x = sentido * (175 if presionar or distancia > 195 else 115)
-		return
-	# Tras un bloqueo, atraer a Mary con un paso corto antes de volver a entrar.
-	if not amago_usado and not presionar and distancia > radio_retroceso:
-		if jugador.defendiendo or ultimo_bloqueo or tiempo_ataque_mary >= 0.15 or entradas_directas >= 2:
-			amago_usado = true
-			estado = Estado.AMAGO
-			restante = 0.34
-			paso_atras = not _arrinconado()
-			sprite.play("Retroceso" if paso_atras else "Idle_1")
-			return
+	var avance := jugador.velocity.x * sentido
+	var cerca := distancia <= alcance and absf(diferencia.y) < 40
+	var presion := avance < -50 or tiempo_ataque_mary > 0.12
+	var guardia: bool = jugador.defendiendo or ultimo_bloqueo
+	# Elegir por intercambio, sin volver a tirar los dados en cada fotograma.
+	if decidir_en <= 0 and distancia <= 380:
+		decidir_en = azar.randf_range(0.20, 0.34)
+		var opciones := [Estado.ACERCAMIENTO, Estado.PREPARACION, Estado.DAGA_SUELO,
+			Estado.PREPARAR_SALTO, Estado.ESPERA, Estado.AMAGO, Estado.RETIRADA]
+		var pesos := PackedFloat32Array([
+			0 if cerca else 40,
+			(110 if ventana_respuesta > 0 else 48) if cerca else 0,
+			peso_daga * (1.7 if avance > 50 or distancia > 180 else 1.0) if espera_daga <= 0 and not daga_en_vuelo else 0,
+			peso_salto * (2.5 if guardia else 1.0) if distancia < 140 and espera_salto <= 0 and _salto_seguro() else 0,
+			0 if amago_usado else (18 if guardia else 7),
+			24 if not amago_usado and cerca and not _arrinconado() else 0,
+			50 if presion and distancia < 155 and pausa_retirada <= 0 and not amago_usado else 0
+		])
+		for i in opciones.size():
+			if opciones[i] == ultimo_ataque and ultimo_ataque != Estado.ACERCAMIENTO:
+				pesos[i] *= 0.2
+		var eleccion: Estado = opciones[azar.rand_weighted(pesos)]
+		match eleccion:
+			Estado.DAGA_SUELO:
+				estado = eleccion
+				ultimo_ataque = estado
+				amago_usado = false
+				daga_lanzada = false
+				objetivo_daga = jugador.global_position
+				objetivo_daga.x += clampf(jugador.velocity.x * 0.22, -45, 45)
+				sprite.play(&"Lanzar_daga", 0.8)
+				return
+			Estado.PREPARAR_SALTO:
+				_preparar_salto()
+				return
+			Estado.ESPERA, Estado.AMAGO:
+				estado = eleccion
+				amago_usado = true
+				restante = azar.randf_range(0.18, 0.40)
+				sprite.play("Retroceso" if estado == Estado.AMAGO else "Idle_1")
+				return
+			Estado.RETIRADA:
+				amago_usado = true
+				_retirarse()
+				return
+			Estado.PREPARACION:
+				_preparar_carga()
+				return
+	if not cerca and distancia > alcance:
+		velocity.x = sentido * (245 if avance > 50 or ventana_respuesta > 0 else 175)
+
+func _retirarse() -> void:
+	retirada_pendiente = false
+	estado = Estado.RETIRADA
+	tiempo_retroceso = DURACION_RETROCESO
+	sprite.play("Retroceso")
+
+func _preparar_salto() -> void:
+	estado = Estado.PREPARAR_SALTO
+	ultimo_ataque = estado
+	amago_usado = false
+	restante = 0.18
+	sprite.animation = &"Salto"
+	sprite.stop()
+
+func _preparar_carga() -> void:
 	estado = Estado.PREPARACION
-	restante = 0.55
-	entradas_directas = 0 if amago_usado else entradas_directas + 1
+	ultimo_ataque = estado
+	restante = azar.randf_range(0.44, 0.56)
 	amago_usado = false
 	ultimo_bloqueo = false
 	sprite.animation = &"Embestida"
@@ -202,6 +252,8 @@ func _combatir(diferencia: Vector2, delta: float) -> void:
 	restante -= delta
 	velocity.y += GRAVEDAD * delta
 	espera_salto -= delta
+	espera_daga -= delta
+	decidir_en -= delta
 	velocity.x = 0
 	pausa_retirada -= delta
 	_observar_ataque(delta)
@@ -209,26 +261,25 @@ func _combatir(diferencia: Vector2, delta: float) -> void:
 	var reaccion := sprite.animation in [&"Embestida", &"Daño_bandido"] and sprite.is_playing()
 	if libre and not reaccion and empuje == 0 and pausa_retirada <= 0 and is_on_floor():
 		if (retirada_pendiente or diferencia.length() <= radio_retroceso) and distancia_retroceso > 0:
-			retirada_pendiente = false
-			estado = Estado.RETIRADA
-			tiempo_retroceso = DURACION_RETROCESO
-			sprite.play("Retroceso")
+			_retirarse()
 	if estado == Estado.RETIRADA and espera_salto <= 0 and diferencia.length() <= radio_retroceso:
 		sentido = 1.0 if diferencia.x >= 0 else -1.0
 		if is_on_floor() and _arrinconado():
-			estado = Estado.PREPARAR_SALTO
-			restante = 0.18
-			sprite.animation = &"Salto"
-			sprite.stop()
+			_preparar_salto()
 	# Mantener el rumbo durante la preparación y la carga para permitir esquivarla.
 	match estado:
 		Estado.ACERCAMIENTO:
 			_buscar_apertura(diferencia)
-		Estado.AMAGO:
+		Estado.DAGA_SUELO:
+			_soltar_daga(sentido)
+			if not sprite.is_playing():
+				_recuperar()
+				restante = 0.22
+		Estado.ESPERA, Estado.AMAGO:
 			if restante <= 0 or ventana_respuesta > 0 or diferencia.x * sentido < 0:
 				estado = Estado.ACERCAMIENTO
 				restante = 0.0
-			elif paso_atras and restante > 0.14:
+			elif estado == Estado.AMAGO and restante > 0.14:
 				velocity.x = -sentido * 125
 			else:
 				sprite.play("Idle_1")
@@ -300,6 +351,9 @@ func _arrinconado() -> bool:
 	var atras := Vector2(-sentido * 32, 0)
 	if not test_move(global_transform, atras) and _hay_suelo(atras.x):
 		return false
+	return _salto_seguro()
+
+func _salto_seguro() -> bool:
 	return _hay_suelo(sentido * DISTANCIA_SALTO) and not test_move(global_transform, Vector2.UP * 100)
 
 func _recuperar() -> void:
@@ -308,14 +362,20 @@ func _recuperar() -> void:
 	tiempo_retroceso = 0.0
 	velocity.x = 0
 	estado = Estado.RECUPERACION
-	restante = 1.20
+	restante = 0.75
 
 func _lanzamiento_aereo() -> void:
 	if sprite.animation != &"Lanzar_daga":
 		objetivo_daga = jugador.global_position
 		sprite.play(&"Lanzar_daga")
+	_soltar_daga(-sentido)
+
+func _soltar_daga(direccion: float) -> void:
 	# El brazo se extiende en el cuarto fotograma.
 	if sprite.frame >= 3 and not daga_lanzada:
 		daga_lanzada = true
-		var mano := global_position + Vector2(-sentido * 24, -4)
+		if daga_en_vuelo:
+			return
+		espera_daga = 1.0
+		var mano := global_position + Vector2(direccion * 24, -4)
 		lanzar_daga.emit(mano, objetivo_daga)

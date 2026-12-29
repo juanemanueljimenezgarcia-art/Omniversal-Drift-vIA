@@ -25,6 +25,7 @@ func _initialize() -> void:
 		return
 	mary = get_first_node_in_group("jugador")
 	bandido = current_scene.get_node("bandido")
+	aislar_embestida(bandido)
 	if mary.modo_actual != mary.Modo.COMBATE or not bandido.modo_combate:
 		fallar("Modos de combate")
 		return
@@ -89,6 +90,7 @@ func _initialize() -> void:
 		return
 	mary = get_first_node_in_group("jugador")
 	bandido = current_scene.get_node("bandido")
+	aislar_embestida(bandido)
 	if mary.vida != mary.vida_maxima:
 		fallar("Vida inicial")
 		return
@@ -146,6 +148,7 @@ func _initialize() -> void:
 	var arena := current_scene
 	mary = get_first_node_in_group("jugador")
 	bandido = arena.get_node("bandido")
+	aislar_embestida(bandido)
 	for paso in 3:
 		await preparar_golpe(mary, bandido)
 		await atacar()
@@ -199,3 +202,9 @@ func esperar_carga(bandido: Node, saltar := false) -> bool:
 		if aviso and bandido.estado == bandido.Estado.RECUPERACION:
 			return true
 	return false
+
+# Aislar la carga para comprobar su daño, defensa y esquiva de forma reproducible.
+func aislar_embestida(rival: Node) -> void:
+	rival.peso_daga = 0
+	rival.peso_salto = 0
+	rival.azar.seed = 12

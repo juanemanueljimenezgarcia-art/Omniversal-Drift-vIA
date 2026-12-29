@@ -90,6 +90,7 @@ func _lanzar_daga(origen: Vector2, objetivo: Vector2) -> void:
 	daga.global_position = origen
 	daga.rotation = movimiento_daga.angle()
 	tiempo_daga = 2.0
+	bandido.daga_en_vuelo = true
 	daga.show()
 	daga.stop()
 	daga.play(&"Daga")
@@ -105,9 +106,11 @@ func _avanzar_daga(delta: float) -> void:
 		fin = pared.position
 	var cuerpo := Rect2(mary.global_position - Vector2(17, 30), Vector2(34, 64))
 	if cuerpo.has_point(Geometry2D.get_closest_point_to_segment(mary.global_position, inicio, fin)):
+		bandido.daga_en_vuelo = false
 		daga.hide()
 		_aplicar_impacto(bandido.dano_daga, origen_daga)
 	elif tiempo_daga <= 0 or not pared.is_empty():
+		bandido.daga_en_vuelo = false
 		daga.hide()
 	else:
 		daga.global_position = fin
