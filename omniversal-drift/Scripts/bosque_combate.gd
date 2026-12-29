@@ -10,7 +10,13 @@ var movimiento_daga: Vector2
 var origen_daga: float
 var tiempo_daga := 0.0
 
+const ANCHO_CUERPO := 42.0
+const ALTO_CUERPO := 64.0
+var cruce_aereo := false
+
 func _ready() -> void:
+	_configurar_cuerpo(mary.get_node("CollisionMary"))
+	_configurar_cuerpo(bandido.get_node("CollisionBandido"))
 	bandido.impacto.connect(_impacto)
 	bandido.lanzar_daga.connect(_lanzar_daga)
 	daga.sprite_frames = bandido.sprite.sprite_frames
@@ -21,7 +27,45 @@ func _ready() -> void:
 	_actualizar_vida()
 	mary.ataque_iniciado.connect(func(): impacto_pendiente = true)
 
+# Solo las instancias de esta arena usan la caja de combate.
+func _configurar_cuerpo(colision: CollisionShape2D) -> void:
+	var pies := colision.position.y + colision.shape.get_rect().end.y
+	var cuerpo := RectangleShape2D.new()
+	cuerpo.size = Vector2(ANCHO_CUERPO, ALTO_CUERPO)
+	colision.shape = cuerpo
+	colision.position = Vector2(0, pies - ALTO_CUERPO * 0.5)
+
+func _resolver_cruce(delta: float) -> void:
+	var altura: float = absf(mary.global_position.y - bandido.global_position.y)
+	# Durante un salto ninguno debe convertirse en plataforma para el otro.
+	if altura >= 48:
+		if not cruce_aereo:
+			mary.add_collision_exception_with(bandido)
+			bandido.add_collision_exception_with(mary)
+			cruce_aereo = true
+		return
+	if not cruce_aereo:
+		return
+	var arriba: CharacterBody2D = mary if mary.global_position.y < bandido.global_position.y else bandido
+	var abajo: CharacterBody2D = bandido if arriba == mary else mary
+	var dx := arriba.global_position.x - abajo.global_position.x
+	var falta := ANCHO_CUERPO + 0.2 - absf(dx)
+	if falta > 0:
+		# Deslizar al que cae. Si hay pared, el otro cede el espacio restante.
+		var lado := signf(dx) if dx != 0 else (1.0 if arriba.velocity.x >= 0 else -1.0)
+		var paso := lado * minf(falta, 520.0 * delta)
+		var choque := arriba.move_and_collide(Vector2(paso, 0))
+		if choque:
+			abajo.move_and_collide(Vector2(-choque.get_remainder().x, 0))
+		if absf(arriba.global_position.x - abajo.global_position.x) < ANCHO_CUERPO + 0.1:
+			return
+	mary.remove_collision_exception_with(bandido)
+	bandido.remove_collision_exception_with(mary)
+	cruce_aereo = false
+
 func _physics_process(delta: float) -> void:
+	if not terminado:
+		_resolver_cruce(delta)
 	if daga.visible:
 		_avanzar_daga(delta)
 	if terminado or not impacto_pendiente or not mary.atacando:
