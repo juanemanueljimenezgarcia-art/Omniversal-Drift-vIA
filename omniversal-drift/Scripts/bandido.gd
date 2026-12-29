@@ -1,5 +1,12 @@
 extends CharacterBody2D
 
+signal lanzar_daga(origen: Vector2, objetivo: Vector2)
+@export var lanzar_al_saltar := true
+@export var velocidad_daga := 320.0
+@export_range(1, 100) var dano_daga := 1
+var objetivo_daga: Vector2
+var daga_lanzada := false
+
 signal impacto(cantidad: int)
 
 enum Estado { PATRULLA, PERSECUCION, ACERCAMIENTO, PREPARACION, EMBESTIDA, RECUPERACION, RETIRADA, PREPARAR_SALTO, SALTO, ATERRIZAJE }
@@ -67,7 +74,7 @@ func _physics_process(delta: float) -> void:
 				set_physics_process(false)
 			return
 		_combatir(diferencia, delta)
-		sprite.flip_h = sentido < 0
+		sprite.flip_h = (sentido > 0) if sprite.animation == &"Lanzar_daga" else (sentido < 0)
 		if estado == Estado.ACERCAMIENTO:
 			sprite.play("Correr" if velocity.x != 0 else "Idle_1")
 		elif estado == Estado.RECUPERACION and not sprite.is_playing():
@@ -188,6 +195,7 @@ func _combatir(diferencia: Vector2, delta: float) -> void:
 		Estado.PREPARAR_SALTO:
 			if restante <= 0:
 				estado = Estado.SALTO
+				daga_lanzada = false
 				espera_salto = recarga_salto
 				velocity.y = -IMPULSO_SALTO
 				sprite.frame = 1
@@ -196,10 +204,13 @@ func _combatir(diferencia: Vector2, delta: float) -> void:
 				estado = Estado.ATERRIZAJE
 				restante = 0.30
 				sentido = 1.0 if diferencia.x >= 0 else -1.0
-				sprite.frame = 0
+				sprite.animation = &"Salto"
+				sprite.stop()
 			else:
 				velocity.x = sentido * DISTANCIA_SALTO * GRAVEDAD / (2.0 * IMPULSO_SALTO)
-				if velocity.y < -260:
+				if lanzar_al_saltar and velocity.y >= 0:
+					_lanzamiento_aereo()
+				elif velocity.y < -260:
 					sprite.frame = 1
 				elif velocity.y < -90:
 					sprite.frame = 2
@@ -242,3 +253,13 @@ func _recuperar() -> void:
 	velocity.x = 0
 	estado = Estado.RECUPERACION
 	restante = 1.20
+
+func _lanzamiento_aereo() -> void:
+	if sprite.animation != &"Lanzar_daga":
+		objetivo_daga = jugador.global_position
+		sprite.play(&"Lanzar_daga")
+	# El brazo se extiende en el cuarto fotograma.
+	if sprite.frame >= 3 and not daga_lanzada:
+		daga_lanzada = true
+		var mano := global_position + Vector2(-sentido * 24, -4)
+		lanzar_daga.emit(mano, objetivo_daga)

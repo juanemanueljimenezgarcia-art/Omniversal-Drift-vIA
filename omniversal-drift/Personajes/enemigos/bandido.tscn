@@ -203,8 +203,66 @@ region = Rect2(861, 0, 287, 361)
 atlas = ExtResource("6_s4vqn")
 region = Rect2(1148, 0, 287, 361)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_Lanzar_daga_0"]
+atlas = ExtResource("6_s4vqn")
+region = Rect2(10, 405, 270, 345)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Lanzar_daga_1"]
+atlas = ExtResource("6_s4vqn")
+region = Rect2(280, 405, 270, 345)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Lanzar_daga_2"]
+atlas = ExtResource("6_s4vqn")
+region = Rect2(550, 405, 290, 345)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Lanzar_daga_3"]
+atlas = ExtResource("6_s4vqn")
+region = Rect2(845, 405, 305, 345)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Lanzar_daga_4"]
+atlas = ExtResource("6_s4vqn")
+region = Rect2(1150, 405, 290, 345)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Daga_0"]
+atlas = ExtResource("6_s4vqn")
+region = Rect2(0, 887, 230, 62)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Daga_1"]
+atlas = ExtResource("6_s4vqn")
+region = Rect2(240, 887, 230, 62)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Daga_2"]
+atlas = ExtResource("6_s4vqn")
+region = Rect2(515, 887, 230, 62)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Daga_3"]
+atlas = ExtResource("6_s4vqn")
+region = Rect2(810, 887, 230, 62)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Daga_4"]
+atlas = ExtResource("6_s4vqn")
+region = Rect2(1090, 887, 230, 62)
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_s7wsd"]
 animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_Daga_0")},
+{"duration": 1.0, "texture": SubResource("AtlasTexture_Daga_1")},
+{"duration": 1.0, "texture": SubResource("AtlasTexture_Daga_2")},
+{"duration": 1.0, "texture": SubResource("AtlasTexture_Daga_3")},
+{"duration": 1.0, "texture": SubResource("AtlasTexture_Daga_4")}],
+"loop": 0,
+"name": &"Daga",
+"speed": 15.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_Lanzar_daga_0")},
+{"duration": 1.0, "texture": SubResource("AtlasTexture_Lanzar_daga_1")},
+{"duration": 1.0, "texture": SubResource("AtlasTexture_Lanzar_daga_2")},
+{"duration": 1.0, "texture": SubResource("AtlasTexture_Lanzar_daga_3")},
+{"duration": 1.0, "texture": SubResource("AtlasTexture_Lanzar_daga_4")}],
+"loop": 0,
+"name": &"Lanzar_daga",
+"speed": 15.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_sienw")
