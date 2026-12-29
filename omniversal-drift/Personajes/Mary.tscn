@@ -219,11 +219,13 @@ region = Rect2(546, 0, 273, 383)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_jqymt"]
 atlas = ExtResource("7_am1l7")
-region = Rect2(819, 0, 273, 383)
+region = Rect2(819, 0, 300, 383)
+margin = Rect2(27, 0, 27, 0)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_mbgnw"]
 atlas = ExtResource("7_am1l7")
-region = Rect2(1092, 0, 273, 383)
+region = Rect2(1119, 0, 250, 383)
+margin = Rect2(27, 0, 27, 0)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_Muerte_Mary0"]
 atlas = ExtResource("3_hp1a0")
@@ -305,8 +307,88 @@ region = Rect2(870, 0, 290, 361)
 atlas = ExtResource("7_k107k")
 region = Rect2(1160, 0, 290, 361)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_Proyectil_0"]
+atlas = ExtResource("7_am1l7")
+region = Rect2(0, 496, 273, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Proyectil_1"]
+atlas = ExtResource("7_am1l7")
+region = Rect2(273, 496, 273, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Proyectil_2"]
+atlas = ExtResource("7_am1l7")
+region = Rect2(546, 496, 273, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Proyectil_3"]
+atlas = ExtResource("7_am1l7")
+region = Rect2(819, 496, 273, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Proyectil_4"]
+atlas = ExtResource("7_am1l7")
+region = Rect2(1092, 496, 273, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Impacto_0"]
+atlas = ExtResource("7_am1l7")
+region = Rect2(0, 775, 273, 290)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Impacto_1"]
+atlas = ExtResource("7_am1l7")
+region = Rect2(273, 775, 273, 290)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Impacto_2"]
+atlas = ExtResource("7_am1l7")
+region = Rect2(546, 775, 273, 290)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Impacto_3"]
+atlas = ExtResource("7_am1l7")
+region = Rect2(819, 775, 273, 290)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_Impacto_4"]
+atlas = ExtResource("7_am1l7")
+region = Rect2(1092, 775, 273, 290)
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_s7wsd"]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_Impacto_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_Impacto_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_Impacto_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_Impacto_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_Impacto_4")
+}],
+"loop": 0,
+"name": &"Impacto",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_Proyectil_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_Proyectil_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_Proyectil_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_Proyectil_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_Proyectil_4")
+}],
+"loop": 1,
+"name": &"Proyectil",
+"speed": 16.0
+}, {
 "frames": [{
 "duration": 0.5,
 "texture": SubResource("AtlasTexture_k107k")

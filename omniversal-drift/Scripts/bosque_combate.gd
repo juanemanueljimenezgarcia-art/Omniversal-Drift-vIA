@@ -3,6 +3,7 @@ extends Node2D
 const MAPA := "res://Escenas/Escenarios/bosque_3.tscn"
 @onready var mary := $Mary
 @onready var bandido := $bandido
+var disparos: Array[AnimatedSprite2D] = []
 var impacto_pendiente := false
 var terminado := false
 var daga := AnimatedSprite2D.new()
@@ -25,6 +26,7 @@ func _ready() -> void:
 	add_child(daga)
 
 	_actualizar_vida()
+	mary.magia_lanzada.connect(_lanzar_magia)
 	mary.ataque_iniciado.connect(func(): impacto_pendiente = true)
 
 # Solo las instancias de esta arena usan la caja de combate.
@@ -66,6 +68,7 @@ func _resolver_cruce(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if not terminado:
 		_resolver_cruce(delta)
+		_avanzar_magia(delta)
 	if daga.visible:
 		_avanzar_daga(delta)
 	if terminado or not impacto_pendiente or not mary.atacando:
@@ -81,6 +84,49 @@ func _physics_process(delta: float) -> void:
 	bandido.recibir_dano(mary.dano, mary.global_position.x)
 	if bandido.vida == 0:
 		_finalizar(true)
+
+func _lanzar_magia(direccion: float) -> void:
+	if terminado:
+		return
+	var bola := AnimatedSprite2D.new()
+	bola.sprite_frames = mary.sprite.sprite_frames
+	bola.scale = Vector2.ONE * 0.18
+	bola.flip_h = direccion < 0
+	add_child(bola)
+	bola.global_position = mary.global_position + Vector2(0, -5)
+	bola.play(&"Proyectil")
+	disparos.append(bola)
+	# Comprobar también el trayecto hasta la mano al disparar a quemarropa.
+	_mover_magia(bola, 25.0)
+
+func _avanzar_magia(delta: float) -> void:
+	for i in range(disparos.size() - 1, -1, -1):
+		_mover_magia(disparos[i], mary.velocidad_magia * delta)
+		if terminado:
+			return
+
+func _mover_magia(bola: AnimatedSprite2D, paso: float) -> void:
+	var inicio := bola.global_position
+	if bola.get_meta("recorrido", 0.0) > 1200.0:
+		disparos.erase(bola)
+		bola.queue_free()
+		return
+	bola.set_meta("recorrido", bola.get_meta("recorrido", 0.0) + paso)
+	var fin := inicio + Vector2(-paso if bola.flip_h else paso, 0)
+	var rayo := PhysicsRayQueryParameters2D.create(inicio, fin, mary.collision_mask, [mary.get_rid()])
+	rayo.hit_from_inside = true
+	var golpe := get_world_2d().direct_space_state.intersect_ray(rayo)
+	if golpe.is_empty():
+		bola.global_position = fin
+		return
+	disparos.erase(bola)
+	bola.global_position = golpe.position
+	bola.play(&"Impacto")
+	bola.animation_finished.connect(bola.queue_free, CONNECT_ONE_SHOT)
+	if golpe.collider == bandido:
+		bandido.recibir_dano(mary.dano_magia, inicio.x)
+		if bandido.vida == 0:
+			_finalizar(true)
 
 func _lanzar_daga(origen: Vector2, objetivo: Vector2) -> void:
 	if terminado:
@@ -131,6 +177,9 @@ func _aplicar_impacto(cantidad: int, origen_x: float) -> void:
 
 func _finalizar(victoria: bool) -> void:
 	terminado = true
+	for bola in disparos:
+		bola.queue_free()
+	disparos.clear()
 	daga.hide()
 	if victoria:
 		mary.victoria = true

@@ -50,7 +50,7 @@ func _initialize() -> void:
 	mary.position.x = rival.position.x + 54
 	mary.sprite.flip_h = true
 	await pulsar("saltar")
-	await pasos(26)
+	await pasos(32)
 	await pulsar("atacar")
 	if mary.sprite.animation != &"Ataque_aereo":
 		return fallo("Ataque durante el salto")

@@ -2,6 +2,10 @@
 extends CharacterBody2D
 
 signal ataque_iniciado
+signal magia_lanzada(direccion: float)
+
+@export_range(1, 100) var dano_magia := 1
+@export_range(100, 1500) var velocidad_magia := 460.0
 
 @export_range(1, 100) var vida_maxima := 5
 @onready var vida := vida_maxima
@@ -33,6 +37,11 @@ func _ready() -> void:
 	if modo_actual == Modo.EXPLORACION:
 		sprite.play(&"Idle_3")
 	sprite.animation_finished.connect(animacion_terminada)
+	sprite.frame_changed.connect(_soltar_magia)
+
+func _soltar_magia() -> void:
+	if atacando and sprite.animation == &"Magia" and sprite.frame == 3:
+		magia_lanzada.emit(-1.0 if sprite.flip_h else 1.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -150,6 +159,12 @@ func movimiento_combate(delta: float) -> void:
 	if Input.is_action_just_pressed("saltar") and is_on_floor():
 		velocity.y = -fuerza_salto
 
+	if Input.is_action_just_pressed("magia"):
+		atacando = true
+		velocity.x = 0
+		sprite.play(&"Magia", 2.0)
+		return
+
 	# Ataque
 	if Input.is_action_just_pressed("atacar"):
 		atacando = true
@@ -183,7 +198,7 @@ func movimiento_combate(delta: float) -> void:
 
 func animacion_terminada() -> void:
 
-	if sprite.animation in [&"Ataque_Mary", &"Ataque_aereo"]:
+	if sprite.animation in [&"Ataque_Mary", &"Ataque_aereo", &"Magia"]:
 		atacando = false
 
 	elif sprite.animation == "Defensa_Mary":
